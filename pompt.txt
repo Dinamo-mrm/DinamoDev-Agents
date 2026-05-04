@@ -1,0 +1,379 @@
+Google Gemini :
+
+Detalles de la clave de API
+Clave de API
+AIzaSyByPdvc5BVDLePLZYg-hHJmgXnQTv0Rz-0
+Nombre
+DinaDev
+Nombre del proyecto
+projects/987099874239
+Número del proyecto
+987099874239
+
+---------------------------
+
+Anthropic (Claude): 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
+
+-------------------------------
+
+api OpenAI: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
+
+-------------------------------
+
+api deepseek: sk-945f3027364a43c48c7e787f6a19a16c
+
+------------------------------
+
+api grok: xai-jkLHLntfLXgv2JTseigIyRtBli92Yx7upaD08L0WYOPtfXardFtYjvBk21oJwVyFRdJScGMbSXvdyi2i
+
+curl https://api.x.ai/v1/responses \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer xai-jkLHLntfLXgv2JTseigIyRtBli92Yx7upaD08L0WYOPtfXardFtYjvBk21oJwVyFRdJScGMbSXvdyi2i" \
+    -d '{
+      "model": "grok-4.20-reasoning",
+      "input": "What is the meaning of life, the universe, and everything?"
+    }'
+
+------------ resultados Toshiba/server ----------------------
+
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> # DinamoDev Agents - CLUSTER FIX
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $SERVER_IP = "192.168.1.14"   #  CAMBIAR POR TU IP REAL
+PS C:\WINDOWS\system32> $SHARE_NAME = "SecBrain"
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "=====================================" -ForegroundColor Cyan
+=====================================
+PS C:\WINDOWS\system32> Write-Host " DinamoDev Agents - Cluster Fix" -ForegroundColor Cyan
+ DinamoDev Agents - Cluster Fix
+PS C:\WINDOWS\system32> Write-Host "=====================================" -ForegroundColor Cyan
+=====================================
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> # Detectar rol
+PS C:\WINDOWS\system32> if (Test-Path "G:\SecBrain") {
+>>     $ROLE = "SERVER"
+>>     $BASE_PATH = "G:\SecBrain"
+>> } else {
+>>     $ROLE = "WORKER"
+>>     $BASE_PATH = "Z:\SecBrain"
+>> }
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`nRol: $ROLE" -ForegroundColor Yellow
+
+Rol: SERVER
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> # SERVER SETUP (TOSHIBA)
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> if ($ROLE -eq "SERVER") {
+>>
+>>     Write-Host "`nConfigurando SERVER..." -ForegroundColor Cyan
+>>
+>>     # 1. Crear share de red
+>>     Write-Host "Compartiendo SecBrain..." -ForegroundColor Yellow
+>>     try {
+>>         New-SmbShare -Name $SHARE_NAME -Path "G:\SecBrain" -FullAccess "Everyone" -ErrorAction Stop
+>>         Write-Host " Carpeta compartida creada" -ForegroundColor Green
+>>     } catch {
+>>         Write-Host " Ya existe o error al compartir" -ForegroundColor Yellow
+>>     }
+>>
+>>     # 2. Abrir firewall para Node (puerto 3000)
+>>     Write-Host "Configurando firewall..." -ForegroundColor Yellow
+>>     New-NetFirewallRule -DisplayName "DinamoDev API" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -ErrorAction SilentlyContinue
+>>
+>>     # 3. Levantar API
+>>     $apiPath = "G:\SecBrain\dinamodev-api"
+>>
+>>     if (Test-Path "$apiPath\package.json") {
+>>         Write-Host "Instalando dependencias..." -ForegroundColor Yellow
+>>         cd $apiPath
+>>         npm install
+>>
+>>         Write-Host "Iniciando API..." -ForegroundColor Green
+>>         Start-Process powershell -ArgumentList "cd $apiPath; npm run dev"
+>>     } else {
+>>         Write-Host " No existe dinamodev-api" -ForegroundColor Red
+>>     }
+>>
+>>     Write-Host "`n SERVER listo" -ForegroundColor Green
+>> }
+
+Configurando SERVER...
+Compartiendo SecBrain...
+ Ya existe o error al compartir
+Configurando firewall...
+
+
+Name                          : {912814db-373e-4a07-bb80-ab4841db9f3c}
+DisplayName                   : DinamoDev API
+Description                   :
+DisplayGroup                  :
+Group                         :
+Enabled                       : True
+Profile                       : Any
+Platform                      : {}
+Direction                     : Inbound
+Action                        : Allow
+EdgeTraversalPolicy           : Block
+LooseSourceMapping            : False
+LocalOnlyMapping              : False
+Owner                         :
+PrimaryStatus                 : OK
+Status                        : Se analizó la regla correctamente desde el almacén. (65536)
+EnforcementStatus             : NotApplicable
+PolicyStoreSource             : PersistentStore
+PolicyStoreSourceType         : Local
+RemoteDynamicKeywordAddresses : {}
+PolicyAppId                   :
+
+Instalando dependencias...
+
+up to date, audited 72 packages in 2s
+
+23 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+Iniciando API...
+
+ SERVER listo
+
+
+PS G:\SecBrain\dinamodev-api>
+PS G:\SecBrain\dinamodev-api> # ============================================
+PS G:\SecBrain\dinamodev-api> # WORKER SETUP (DELL)
+PS G:\SecBrain\dinamodev-api> # ============================================
+PS G:\SecBrain\dinamodev-api> if ($ROLE -eq "WORKER") {
+>>
+>>     Write-Host "`nConfigurando WORKER..." -ForegroundColor Cyan
+>>
+>>     # 1. Remontar unidad Z correctamente
+>>     Write-Host "Montando unidad Z..." -ForegroundColor Yellow
+>>
+>>     net use Z: /delete /y | Out-Null
+>>
+>>     $sharePath = "\\$SERVER_IP\$SHARE_NAME"
+>>
+>>     net use Z: $sharePath /persistent:yes
+>>
+>>     if (Test-Path "Z:\") {
+>>         Write-Host " Unidad Z montada correctamente" -ForegroundColor Green
+>>     } else {
+>>         Write-Host " Error montando Z:" -ForegroundColor Red
+>>         exit
+>>     }
+>>
+>>     # 2. Validar acceso real
+>>     if (Test-Path "Z:\SecBrain\.env") {
+>>         Write-Host " Acceso correcto a SecBrain" -ForegroundColor Green
+>>     } else {
+>>         Write-Host " No se puede acceder a archivos críticos" -ForegroundColor Red
+>>     }
+>>
+>>     # 3. Crear .env worker si no existe
+>>     $envPath = "Z:\SecBrain\.env"
+>>
+>>     if (-not (Select-String -Path $envPath -Pattern "SERVER_URL" -Quiet)) {
+>>         Add-Content $envPath "`nSERVER_URL=http://$SERVER_IP:3000"
+>>         Write-Host " SERVER_URL agregado a .env" -ForegroundColor Green
+>>     }
+>>
+>>     # 4. Test conexión con API
+>>     Write-Host "Probando conexión con SERVER..." -ForegroundColor Yellow
+>>
+>>     try {
+>>         Invoke-WebRequest -Uri "http://$SERVER_IP:3000" -TimeoutSec 5
+>>         Write-Host " Conectado al SERVER" -ForegroundColor Green
+>>     } catch {
+>>         Write-Host " No se puede conectar al SERVER" -ForegroundColor Red
+>>     }
+>>
+>>     Write-Host "`n WORKER listo" -ForegroundColor Green
+>> }
+PS G:\SecBrain\dinamodev-api>
+PS G:\SecBrain\dinamodev-api> # ============================================
+PS G:\SecBrain\dinamodev-api> # TEST GLOBAL
+PS G:\SecBrain\dinamodev-api> # ============================================
+PS G:\SecBrain\dinamodev-api>
+PS G:\SecBrain\dinamodev-api> Write-Host "`n Test global de red..." -ForegroundColor Cyan
+
+ Test global de red...
+PS G:\SecBrain\dinamodev-api>
+PS G:\SecBrain\dinamodev-api> try {
+>>     Test-Connection $SERVER_IP -Count 2 -Quiet
+>>     Write-Host " Ping OK al SERVER" -ForegroundColor Green
+>> } catch {
+>>     Write-Host " No hay comunicación con SERVER" -ForegroundColor Red
+>> }
+True
+ Ping OK al SERVER
+PS G:\SecBrain\dinamodev-api>
+PS G:\SecBrain\dinamodev-api> Write-Host "`n====================================="
+
+=====================================
+PS G:\SecBrain\dinamodev-api> Write-Host " CLUSTER CONFIGURADO "
+ CLUSTER CONFIGURADO
+PS G:\SecBrain\dinamodev-api> Write-Host "=====================================" -ForegroundColor Cyan
+=====================================
+
+------------ resultados Dell/worker ----------------------
+
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> # DinamoDev Agents - CLUSTER FIX
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $SERVER_IP = "192.168.1.14"
+PS C:\WINDOWS\system32> $SHARE_NAME = "SecBrain"
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "=====================================" -ForegroundColor Cyan
+=====================================
+PS C:\WINDOWS\system32> Write-Host " DinamoDev Agents - Cluster Fix" -ForegroundColor Cyan
+ DinamoDev Agents - Cluster Fix
+PS C:\WINDOWS\system32> Write-Host "=====================================" -ForegroundColor Cyan
+=====================================
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> # Detectar rol
+PS C:\WINDOWS\system32> if (Test-Path "G:\SecBrain") {
+>>     $ROLE = "SERVER"
+>>     $BASE_PATH = "G:\SecBrain"
+>> } else {
+>>     $ROLE = "WORKER"
+>>     $BASE_PATH = "Z:\SecBrain"
+>> }
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`nRol: $ROLE" -ForegroundColor Yellow
+
+Rol: WORKER
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> # SERVER SETUP (TOSHIBA)
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> if ($ROLE -eq "SERVER") {
+>>
+>>     Write-Host "`nConfigurando SERVER..." -ForegroundColor Cyan
+>>
+>>     # 1. Crear share de red
+>>     Write-Host "Compartiendo SecBrain..." -ForegroundColor Yellow
+>>     try {
+>>         New-SmbShare -Name $SHARE_NAME -Path "G:\SecBrain" -FullAccess "Everyone" -ErrorAction Stop
+>>         Write-Host "? Carpeta compartida creada" -ForegroundColor Green
+>>     } catch {
+>>         Write-Host "? Ya existe o error al compartir" -ForegroundColor Yellow
+>>     }
+>>
+>>     # 2. Abrir firewall para Node (puerto 3000)
+>>     Write-Host "Configurando firewall..." -ForegroundColor Yellow
+>>     New-NetFirewallRule -DisplayName "DinamoDev API" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -ErrorAction SilentlyContinue
+>>
+>>     # 3. Levantar API
+>>     $apiPath = "G:\SecBrain\dinamodev-api"
+>>
+>>     if (Test-Path "$apiPath\package.json") {
+>>         Write-Host "Instalando dependencias..." -ForegroundColor Yellow
+>>         cd $apiPath
+>>         npm install
+>>
+>>         Write-Host "Iniciando API..." -ForegroundColor Green
+>>         Start-Process powershell -ArgumentList "cd $apiPath; npm run dev"
+>>     } else {
+>>         Write-Host "? No existe dinamodev-api" -ForegroundColor Red
+>>     }
+>>
+>>     Write-Host "`n? SERVER listo" -ForegroundColor Green
+>> }
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> # WORKER SETUP (DELL)
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> if ($ROLE -eq "WORKER") {
+>>
+>>     Write-Host "`nConfigurando WORKER..." -ForegroundColor Cyan
+>>
+>>     # 1. Remontar unidad Z correctamente
+>>     Write-Host "Montando unidad Z..." -ForegroundColor Yellow
+>>
+>>     net use Z: /delete /y | Out-Null
+>>
+>>     $sharePath = "\\$SERVER_IP\$SHARE_NAME"
+>>
+>>     net use Z: $sharePath /persistent:yes
+>>
+>>     if (Test-Path "Z:\") {
+>>         Write-Host "? Unidad Z montada correctamente" -ForegroundColor Green
+>>     } else {
+>>         Write-Host "? Error montando Z:" -ForegroundColor Red
+>>         exit
+>>     }
+>>
+>>     # 2. Validar acceso real
+>>     if (Test-Path "Z:\SecBrain\.env") {
+>>         Write-Host "? Acceso correcto a SecBrain" -ForegroundColor Green
+>>     } else {
+>>         Write-Host "? No se puede acceder a archivos críticos" -ForegroundColor Red
+>>     }
+>>
+>>     # 3. Crear .env worker si no existe
+>>     $envPath = "Z:\SecBrain\.env"
+>>
+>>     if (-not (Select-String -Path $envPath -Pattern "SERVER_URL" -Quiet)) {
+>>         Add-Content $envPath "`nSERVER_URL=http://$SERVER_IP:3000"
+>>         Write-Host "? SERVER_URL agregado a .env" -ForegroundColor Green
+>>     }
+>>
+>>     # 4. Test conexión con API
+>>     Write-Host "Probando conexión con SERVER..." -ForegroundColor Yellow
+>>
+>>     try {
+>>         Invoke-WebRequest -Uri "http://$SERVER_IP:3000" -TimeoutSec 5
+>>         Write-Host "? Conectado al SERVER" -ForegroundColor Green
+>>     } catch {
+>>         Write-Host "? No se puede conectar al SERVER" -ForegroundColor Red
+>>     }
+>>
+>>     Write-Host "`n? WORKER listo" -ForegroundColor Green
+>> }
+
+Configurando WORKER...
+Montando unidad Z...
+Se ha completado el comando correctamente.
+
+✔ Unidad Z montada correctamente
+❌ No se puede acceder a archivos críticos
+Select-String : No se encuentra la ruta de acceso 'Z:\SecBrain\.env' porque no existe.
+En línea: 31 Carácter: 15
++ ...   if (-not (Select-String -Path $envPath -Pattern "SERVER_URL" -Quiet ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Z:\SecBrain\.env:String) [Select-String], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+
+Probando conexión con SERVER...
+❌ No se puede conectar al SERVER
+
+✔ WORKER listo
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32> # TEST GLOBAL
+PS C:\WINDOWS\system32> # ============================================
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n?? Test global de red..." -ForegroundColor Cyan
+
+🌐 Test global de red...
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> try {
+>>     Test-Connection $SERVER_IP -Count 2 -Quiet
+>>     Write-Host "? Ping OK al SERVER" -ForegroundColor Green
+>> } catch {
+>>     Write-Host "? No hay comunicación con SERVER" -ForegroundColor Red
+>> }
+True
+✔ Ping OK al SERVER
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n====================================="
+
+=====================================
+PS C:\WINDOWS\system32> Write-Host " CLUSTER CONFIGURADO "
+ CLUSTER CONFIGURADO
+PS C:\WINDOWS\system32> Write-Host "=====================================" -ForegroundColor Cyan
+=====================================

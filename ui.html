@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>DinamoDev Agents</title>
+<style>
+body {
+  background: #1e1e1e;
+  color: #fff;
+  font-family: monospace;
+}
+
+#office {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.agent {
+  background: #2d2d2d;
+  padding: 10px;
+  border: 1px solid #444;
+}
+
+.bar {
+  height: 6px;
+  background: lime;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🧠 DinamoDev Agents</h2>
+
+<div id="office"></div>
+
+<h3>📜 Logs</h3>
+<pre id="logs"></pre>
+
+<h3>🧠 Project Manager</h3>
+<textarea id="pmInput" rows="3" style="width:100%"></textarea>
+<button onclick="sendPM()">Enviar</button>
+<button onclick="sendAI()">🧠 IA</button>
+<pre id="pmOutput"></pre>
+
+<script>
+const SERVER = "http://localhost:3000";
+
+// render agentes
+function render(tasks) {
+  const office = document.getElementById("office");
+  office.innerHTML = "";
+
+  tasks.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "agent";
+
+    div.innerHTML = `
+      <b>${t.agent}</b><br>
+      ${t.task}<br>
+      Estado: ${t.status}<br>
+      <div class="bar" style="width:${t.progress || 0}%"></div>
+    `;
+
+    office.appendChild(div);
+  });
+}
+
+// fetch estado
+async function load() {
+  const res = await fetch(SERVER + "/api/tasks");
+  const data = await res.json();
+  render(data.tasks);
+
+  const logs = await fetch(SERVER + "/api/logs");
+  document.getElementById("logs").textContent = await logs.text();
+}
+
+// loop
+setInterval(load, 2000);
+load();
+
+async function sendPM() {
+  const input = document.getElementById("pmInput").value;
+
+  const res = await fetch("http://192.168.1.14:3000/pm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ command: input })
+  });
+
+  const data = await res.json();
+  document.getElementById("pmOutput").textContent = data.response;
+}
+
+async function sendAI() {
+  const input = document.getElementById("pmInput").value;
+
+  const res = await fetch("http://192.168.1.14:3000/pm/ai", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ command: input })
+  });
+
+  const data = await res.json();
+
+  document.getElementById("pmOutput").textContent =
+    JSON.stringify(data.tasks, null, 2);
+}
+</script>
+
+</body>
+</html>

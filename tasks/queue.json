@@ -1,0 +1,30 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "agent": "designer",
+      "task": "crear UI pixel",
+      "status": "done",
+      "progress": 0,
+      "result": "✔ completado por worker"
+    },
+    {
+      "id": 2,
+      "agent": "coder",
+      "task": "crear API express",
+      "status": "done",
+      "progress": 0,
+      "result": "✔ completado por worker"
+    },
+    {
+      "id": 1777849029979,
+      "agent": "a",
+      "task": "asignar tarea a designer crear login pixel 40%",
+      "status": "done",
+      "progress": 100,
+      "startedAt": "2026-05-03T23:09:09.389Z",
+      "result": "❌ agente no encontrado",
+      "finishedAt": "2026-05-03T23:09:09.389Z"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+Actúa como un arquitecto senior de sistemas multi-agente con experiencia en IA, frontend interactivo (canvas) y sistemas híbridos (local + nube).
+
+Tu tarea es auditar, validar y diagnosticar la implementación del sistema "DinamoDev Agents W3" con integración de Hermes como cerebro central.
+
+---
+
+## 🎯 OBJETIVO DE LA VALIDACIÓN
+
+Confirmar que el sistema cumple con:
+
+1. Separación correcta de responsabilidades:
+
+   * Frontend (Pixel Office)
+   * Backend (Hermes)
+   * Memoria (SecBrain)
+   * Worker (Dell)
+
+2. Flujo funcional real:
+   Usuario → UI → Hermes → SecBrain → Worker → Hermes → UI
+
+3. Persistencia de datos fuera de memoria del navegador.
+
+---
+
+## 🏗️ VALIDACIÓN DE ARQUITECTURA
+
+Analiza si existe esta estructura (o equivalente):
+
+/project-root
+│
+├── frontend/
+│   ├── index.html
+│   ├── app.js
+│   ├── canvas/
+│   └── agents-ui/
+│
+├── backend/
+│   ├── server.js (o main.py)
+│   ├── routes/
+│   │   ├── task.js
+│   │   ├── agent.js
+│   │   └── log.js
+│   ├── services/
+│   │   ├── hermes.service.js
+│   │   ├── memory.service.js
+│   │   └── agent.service.js
+│
+├── secbrain/ (o disco externo G:\SecBrain)
+│   ├── memory/
+│   ├── tasks/
+│   ├── logs/
+│   ├── agents/
+│   └── embeddings/
+│
+├── worker/
+│   ├── executor.js
+│   └── scripts/
+│
+└── config/
+├── hermes.config.json
+└── agents.json
+
+---
+
+## 🤖 VALIDACIÓN DE HERMES
+
+Verifica que Hermes:
+
+1. Está instalado en entorno Linux/WSL o servidor
+
+2. Tiene acceso a:
+
+   * sistema de archivos (SecBrain)
+   * terminal
+   * APIs externas (OpenAI, Anthropic, etc.)
+
+3. Está configurado como:
+
+   * Orquestador de tareas
+   * Intérprete de lenguaje natural (reemplazo del PM)
+
+4. Puede ejecutar:
+
+   ✔ Crear agente
+   ✔ Asignar tarea
+   ✔ Actualizar progreso
+   ✔ Generar logs
+   ✔ Leer/escribir memoria persistente
+
+---
+
+## 🔄 VALIDACIÓN DE FLUJO
+
+Simula y valida este caso:
+
+INPUT:
+"Asignar tarea de diseño UI al agente UI Designer con progreso 45%"
+
+Debe ocurrir:
+
+1. Frontend envía request al backend
+2. Backend envía instrucción a Hermes
+3. Hermes:
+
+   * interpreta intención
+   * localiza agente
+   * crea/actualiza tarea
+4. Se guarda en:
+   /secbrain/tasks/ui-designer.json
+5. Se genera log:
+   /secbrain/logs/log.json
+6. UI refleja cambio en:
+
+   * barra de progreso
+   * estado del agente
+
+---
+
+## 💾 VALIDACIÓN DE MEMORIA (SECBRAIN)
+
+Verifica que:
+
+* NO se usa solo memoria JS en navegador
+* Existe persistencia en disco o nube
+
+Debe existir:
+
+✔ tasks persistentes
+✔ logs históricos
+✔ estado de agentes
+✔ posibilidad de reconstrucción del sistema tras reinicio
+
+---
+
+## ⚙️ VALIDACIÓN DE WORKER (DELL)
+
+Confirma que:
+
+1. El worker NO ejecuta Hermes
+2. Solo consume tareas desde SecBrain
+3. Ejecuta scripts o acciones
+4. Devuelve resultados a:
+   /secbrain/output/
+
+---
+
+## 🎮 VALIDACIÓN DEL FRONTEND
+
+Confirma que:
+
+✔ Canvas renderiza agentes
+✔ Estados visuales cambian según datos reales
+✔ Progreso viene del backend (NO random)
+✔ Chat envía datos reales a Hermes
+
+---
+
+## 🚨 DETECCIÓN DE ERRORES
+
+Identifica si existen problemas como:
+
+* PM aún basado en if/else (no Hermes)
+* progreso simulado en lugar de real
+* ausencia de persistencia
+* frontend desconectado del backend
+* uso excesivo de memoria local
+
+---
+
+## 🧪 RESULTADO ESPERADO
+
+Entrega un informe con:
+
+1. Estado general (OK / Parcial / Incorrecto)
+2. Lista de fallos críticos
+3. Recomendaciones concretas
+4. Nivel de madurez del sistema:
+
+   * Demo
+   * Prototipo funcional
+   * Sistema productivo
+
+---
+
+## 🔥 NIVEL EXTRA (SI ES POSIBLE)
+
+Sugiere:
+
+* mejoras de arquitectura
+* optimización para equipos limitados
+* cómo escalar a múltiples usuarios/agentes
+
+---
+
+Sé extremadamente crítico, técnico y específico.
+No des respuestas genéricas.

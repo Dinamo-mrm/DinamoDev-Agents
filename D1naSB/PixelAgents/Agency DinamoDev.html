@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pixel Agents PRO - Oficina Multi-Agente con Project Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #0a0f1e;
+            font-family: 'Courier New', 'VT323', monospace;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal estilo retro */
+        .pixel-container {
+            background: #1a1f2e;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 8px 0 #0b0e16, inset 0 0 10px rgba(100,200,255,0.1);
+            border: 2px solid #4c5c6c;
+        }
+
+        .main-panel {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Oficina con efectos especiales */
+        .office-area {
+            position: relative;
+            background: #1e2a2e;
+            border: 4px solid #7c8a7a;
+            box-shadow: inset 0 0 0 2px #2d3e2d, 0 4px 8px rgba(0,0,0,0.5);
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+            transition: all 0.2s;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+        /* Efecto de líneas de escaneo (CRT) */
+        .office-area::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 2px, transparent 2px, transparent 4px);
+            pointer-events: none;
+        }
+        /* Efecto de brillo */
+        .office-area:hover {
+            box-shadow: 0 0 15px rgba(100,200,255,0.3);
+        }
+
+        /* Panel lateral mejorado */
+        .sidebar {
+            background: #23282f;
+            border: 2px solid #4f5b62;
+            border-radius: 12px;
+            padding: 12px;
+            width: 340px;
+            color: #b3e4f5;
+            font-size: 14px;
+            box-shadow: 3px 3px 0 #0f1119;
+        }
+
+        /* Estilo para la tarjeta de Project Manager */
+        .pm-card {
+            background: #2a3a4a;
+            border: 1px solid #f9c74f;
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .pm-card.selected {
+            background: #3a5a6a;
+            box-shadow: 0 0 0 2px #f9c74f;
+        }
+        .pm-card h4 {
+            margin: 0;
+            color: #f9c74f;
+        }
+
+        .agents-list {
+            background: #0e121c;
+            border-radius: 10px;
+            padding: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .agent-card {
+            background: #1b212c;
+            margin: 6px 0;
+            padding: 8px;
+            border-left: 6px solid #7bc5ae;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-size: 13px;
+        }
+        .agent-card.selected {
+            background: #2a3342;
+            border-left-color: #f9c74f;
+            box-shadow: 0 0 0 1px #f9c74f;
+        }
+        .agent-name {
+            font-weight: bold;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .agent-status {
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            color: #9aaebf;
+        }
+        .badge-api {
+            background: #1e2a36;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-size: 10px;
+        }
+        .badge-api.local {
+            background: #2a4a2a;
+            color: #aaffaa;
+        }
+        .badge-api.required {
+            background: #5e2a2a;
+            color: #ffaaaa;
+        }
+
+        /* Área de comandos del PM */
+        .pm-commands {
+            background: #0e121c;
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 12px;
+        }
+        .pm-commands textarea {
+            width: 100%;
+            height: 60px;
+            margin: 5px 0;
+            font-family: monospace;
+        }
+        .pm-commands button {
+            width: 100%;
+            background: #3c6e5f;
+        }
+
+        .chat-area {
+            margin-top: 12px;
+            background: #0b0f17;
+            border-radius: 12px;
+            padding: 8px;
+        }
+        .chat-messages {
+            height: 140px;
+            overflow-y: auto;
+            font-size: 12px;
+            background: #05070c;
+            padding: 6px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+        input, select, textarea, button {
+            background: #1e2936;
+            border: 1px solid #3f4e5e;
+            color: #cbe5ff;
+            font-family: monospace;
+            border-radius: 8px;
+            padding: 6px 8px;
+        }
+        button {
+            background: #3c6e5f;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.05s linear;
+        }
+        button:hover {
+            background: #4e8b78;
+            border-color: #aaccbb;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 0 #1a2a22;
+        }
+        .add-agent-btn {
+            width: 100%;
+            background: #2c4c6e;
+            margin-top: 12px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #1d2a33;
+            border: 4px solid #6c8b9e;
+            padding: 20px;
+            width: 380px;
+            border-radius: 20px;
+            font-family: monospace;
+        }
+        .modal-content input, .modal-content select {
+            width: 100%;
+            margin: 8px 0;
+        }
+        hr {
+            border-color: #3f5555;
+        }
+        .pixel-title {
+            font-size: 22px;
+            text-shadow: 3px 3px 0 #1e2a2e;
+            text-align: center;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+        footer {
+            font-size: 10px;
+            text-align: center;
+            margin-top: 12px;
+            color: #6d8f9f;
+        }
+    </style>
+</head>
+<body>
+<div class="pixel-container">
+    <div class="pixel-title">◢ PIXEL AGENTS ◣  |  Oficina Multi-Agente IA</div>
+    <div class="main-panel">
+        <div class="office-area">
+            <canvas id="officeCanvas" width="864" height="544" style="width:864px;height:544px"></canvas>
+            <div style="font-size:11px; text-align:center; margin-top:6px;">⬤ Agentes activos | Project Manager Arriba ⬤</div>
+        </div>
+
+        <div class="sidebar">
+            <div class="pm-card" id="pmSelector">
+                <h4>👔 PROJECT MANAGER</h4>
+                <div>Orquesta y coordina a todos los agentes</div>
+                <div style="font-size:11px;">✨ Selecciona un agente y dale tareas ✨</div>
+            </div>
+
+            <div><strong>🧠 AGENTES EN OFICINA</strong></div>
+            <div class="agents-list" id="agentsListContainer"></div>
+
+            <div class="pm-commands">
+                <strong>🎯 COMANDOS DEL PM</strong>
+                <textarea id="pmCommand" placeholder="Ej: Crear un nuevo agente de seguridad, Revisar el estado de todos los agentes, Asignar nueva tarea a Diseñador UI..."></textarea>
+                <button id="execPmBtn">▶ EJECUTAR ORDEN</button>
+            </div>
+
+            <div class="chat-area">
+                <div><strong>💬 CHAT CON AGENTE</strong> <span id="selectedAgentName">(ninguno)</span></div>
+                <div class="chat-messages" id="chatLog">
+                    <span style="color:#7c9f8f;">✦ Project Manager listo. Puedes darle órdenes.</span>
+                </div>
+                <div class="chat-input-row">
+                    <input type="text" id="chatInput" placeholder="Mensaje para el agente...">
+                    <button id="sendChatBtn">➤ ENVIAR</button>
+                </div>
+            </div>
+            <button id="openModalBtn" class="add-agent-btn">+ VINCULAR NUEVO AGENTE (API)</button>
+            <footer>🔐 Skills locales sin API | Agentes externos requieren API Key</footer>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para añadir agente externo -->
+<div id="agentModal" class="modal">
+    <div class="modal-content">
+        <h3>🔌 Vincular Agente IA Externo</h3>
+        <label>🤖 Nombre:</label>
+        <input type="text" id="agentName" placeholder="Ej: Asistente GPT Plus">
+        <label>🧩 Proveedor:</label>
+        <select id="agentType">
+            <option value="openai">OpenAI (GPT-3.5/4)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="custom">API Personalizada</option>
+        </select>
+        <label>🔑 API Key:</label>
+        <input type="password" id="apiKey" placeholder="sk-... o clave">
+        <label>📌 Modelo (opcional):</label>
+        <input type="text" id="modelName" placeholder="gpt-3.5-turbo / claude-3-haiku">
+        <button id="confirmAgentBtn" style="background:#3a6b4e;">✅ CONECTAR AGENTE</button>
+        <button id="closeModalBtn">❌ Cancelar</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- CONFIGURACIÓN DE OFICINA MEJORADA ----------
+        const canvas = document.getElementById('officeCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+
+        const TILE_SIZE = 32;
+        const MAP_W = 27;
+        const MAP_H = 17;
+        
+        // Escritorios distribuidos
+        const desks = [
+            { x: 2, y: 4 }, { x: 8, y: 4 }, { x: 14, y: 4 }, { x: 20, y: 4 },
+            { x: 5, y: 8 }, { x: 11, y: 8 }, { x: 17, y: 8 }, { x: 23, y: 8 },
+            { x: 8, y: 12 }, { x: 14, y: 12 }, { x: 20, y: 12 }
+        ];
+        
+        // ----- BASE DE SKILLS DE ANTHROPIC (locales, sin API) -----
+        // Basadas en el repositorio oficial de Anthropic
+        const anthropicSkills = [
+            { id: 1, name: "🎨 Algorithmic Art", skillType: "algorithmic-art", shortDesc: "Creación de arte generativo con p5.js", icon: "🎨", requiresApi: false,
+              process: (input) => "🌀 Algoritmo generativo: Usando ruido Perlin y partículas, generando una composición única. Parámetros: semilla aleatoria 42, resolución 800x600, 10,000 partículas en flujo. La belleza emerge del caos controlado. " + input },
+            { id: 2, name: "🎨 Canvas Design", skillType: "canvas-design", shortDesc: "Diseño visual y composición artística", icon: "🖌️", requiresApi: false,
+              process: (input) => "🎨 Filosofía visual: Composiciones geométricas con paletas atrevidas. Aplicando teoría del color y jerarquías espaciales. El diseño comunica sin palabras. " + input },
+            { id: 3, name: "🎨 Theme Factory", skillType: "theme-factory", shortDesc: "Aplicación de temas profesionales", icon: "🌈", requiresApi: false,
+              process: (input) => "🎨 Aplicando tema Ocean Depths: paleta azul profundo y blanco. Coherencia visual en tipografía y colores. ¿Necesitas un tema específico?" },
+            { id: 4, name: "🧑‍💻 Frontend Design", skillType: "frontend-design", shortDesc: "Diseño UI/UX profesional", icon: "✨", requiresApi: false,
+              process: (input) => "✨ Diseñando interfaz: Tipografía distintiva, colores atrevidos, animaciones fluidas. Rechazando estéticas genéricas. ¿Comprobamos accesibilidad?" },
+            { id: 5, name: "📄 DocX Creator", skillType: "docx", shortDesc: "Creación y edición de documentos Word", icon: "📝", requiresApi: false,
+              process: (input) => "📄 Generando documento Word: Estructura XML, estilos profesionales, tablas de contenido. El documento está listo para descargar. " + input },
+            { id: 6, name: "📊 XLSX Analyst", skillType: "xlsx", shortDesc: "Análisis de hojas de cálculo", icon: "📊", requiresApi: false,
+              process: (input) => "📊 Procesando hoja de cálculo: Fórmulas, formato profesional, cero errores. ¿Extraemos métricas clave?" },
+            { id: 7, name: "📑 PDF Processor", skillType: "pdf", shortDesc: "Manipulación de documentos PDF", icon: "📑", requiresApi: false,
+              process: (input) => "📑 Extrayendo texto y tablas. Paginación y metadatos procesados. ¿Necesitas combinar archivos o extraer imágenes?" },
+            { id: 8, name: "📽️ PPTX Presenter", skillType: "pptx", shortDesc: "Creación de presentaciones", icon: "📽️", requiresApi: false,
+              process: (input) => "🎬 Generando diapositivas: Paletas llamativas, tipografía impactante, diseños no convencionales. ¿Revisamos la coherencia visual?" },
+            { id: 9, name: "🧪 WebApp Tester", skillType: "webapp-testing", shortDesc: "Pruebas automatizadas con Playwright", icon: "🧪", requiresApi: false,
+              process: (input) => "🧪 Ejecutando pruebas: Automatización con Playwright, capturas de pantalla, logs de consola. La aplicación responde correctamente." },
+            { id: 10, name: "🎬 Slack GIF Creator", skillType: "slack-gif-creator", shortDesc: "Creación de GIFs animados", icon: "🎬", requiresApi: false,
+              process: (input) => "🎥 Generando GIF para Slack: 128x128, 12 fps, 64 colores. Animación suave y optimizada. ¡Listo para compartir!" },
+            { id: 11, name: "📝 Doc Co-Author", skillType: "doc-coauthoring", shortDesc: "Co-creación estructurada de documentos", icon: "✍️", requiresApi: false,
+              process: (input) => "📖 Guiando el proceso de escritura: Recogiendo contexto, refinando borradores y verificando con lectores simulados. ¿Empezamos?" },
+            { id: 12, name: "🏢 Internal Comms", skillType: "internal-comms", shortDesc: "Comunicaciones internas", icon: "🏢", requiresApi: false,
+              process: (input) => "📢 Redactando comunicado interno: Formato corporativo, tono profesional y estructura clara. ¿A quién va dirigido?" },
+            // Skills que requieren API (marcadas)
+            { id: 13, name: "🤖 Claude API (requiere API)", skillType: "claude-api", shortDesc: "Integración con Claude API", icon: "🤖", requiresApi: true, needsApiMessage: "Esta skill necesita una clave API de Anthropic. Conéctala desde el botón '+ Vincular Nuevo Agente'.",
+              process: (input, apiKey=null) => { if(!apiKey) return "⚠️ Claude API requiere API Key. Añade el agente externamente."; else return "🤖 Conectando a Claude: Mensaje enviado a la API. Respuesta: " + input.substring(0,30); } }
+        ];
+        
+        let agents = [];
+        let nextId = 100;
+        let selectedAgentId = null;
+        let projectManagerId = "pm";
+        let animCounter = 0;
+        
+        // Dibujar oficina con estilo mejorado
+        function drawOffice() {
+            for (let row = 0; row < MAP_H; row++) {
+                for (let col = 0; col < MAP_W; col++) {
+                    let isWall = (row === 0 || row === MAP_H-1 || col === 0 || col === MAP_W-1);
+                    let color = isWall ? '#4a3b2c' : ((col+row) % 2 === 0 ? '#5c6b4a' : '#748c5c');
+                    ctx.fillStyle = color;
+                    ctx.fillRect(col*TILE_SIZE, row*TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                    if(isWall) {
+                        ctx.fillStyle = '#2f241b';
+                        ctx.fillRect(col*TILE_SIZE+4, row*TILE_SIZE+4, TILE_SIZE-8, TILE_SIZE-8);
+                    } else {
+                        ctx.fillStyle = '#3c5a2a';
+                        ctx.fillRect(col*TILE_SIZE+12, row*TILE_SIZE+12, 6, 6);
+                    }
+                }
+            }
+            // Escritorios más detallados
+            desks.forEach(desk => {
+                let x = desk.x * TILE_SIZE;
+                let y = desk.y * TILE_SIZE;
+                ctx.fillStyle = '#b47c48';
+                ctx.fillRect(x+2, y+8, TILE_SIZE-4, 18);
+                ctx.fillStyle = '#8b5a2b';
+                ctx.fillRect(x+6, y+4, 8, 8);
+                ctx.fillStyle = '#d9a066';
+                ctx.fillRect(x+12, y+22, 10, 8);
+                ctx.fillStyle = '#1e2b3a';
+                ctx.fillRect(x+10, y+12, 14, 12);
+                ctx.fillStyle = '#80d0ff';
+                ctx.fillRect(x+12, y+14, 10, 6);
+            });
+        }
+        
+        // Dibujar agente
+        function drawAgent(agent, screenX, screenY, frame) {
+            const w = 26, h = 30;
+            const x = screenX + 3, y = screenY + 2;
+            ctx.fillStyle = agent.color || '#6f9e7c';
+            ctx.fillRect(x, y+8, w, h-8);
+            ctx.fillStyle = '#f7d9a5';
+            ctx.fillRect(x+4, y+2, 18, 14);
+            ctx.fillStyle = '#2c2e2a';
+            ctx.fillRect(x+8, y+6, 3, 4);
+            ctx.fillRect(x+15, y+6, 3, 4);
+            if(agent.state === 'working') {
+                ctx.fillStyle = '#e0bb87';
+                ctx.fillRect(x+20, y+14, 6, 5);
+                if((frame % 20) < 10) {
+                    ctx.fillStyle = '#fcf4a9';
+                    ctx.fillRect(x+22, y+10, 4, 6);
+                }
+            } else if(agent.state === 'thinking') {
+                ctx.fillStyle = '#badaff';
+                ctx.beginPath();
+                ctx.arc(x+22, y+6, 6, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "bold 14px monospace";
+                ctx.fillText("?", x+19, y+9);
+            }
+            ctx.font = "bold 10px monospace";
+            ctx.fillStyle = '#000000aa';
+            ctx.fillRect(screenX, screenY-12, 70, 16);
+            ctx.fillStyle = '#f0f0a0';
+            ctx.fillText(`${agent.icon || '🤖'} ${agent.shortStatus || agent.statusText}`, screenX+4, screenY-2);
+        }
+        
+        // Asignar escritorio
+        function assignDeskToAgent(agent) {
+            let taken = agents.map(a => a.targetDesk).filter(d => d !== null);
+            let freeDesk = desks.find(desk => !taken.includes(desk));
+            if(!freeDesk) freeDesk = desks[0];
+            agent.targetDesk = freeDesk;
+            agent.worldX = freeDesk.x * TILE_SIZE;
+            agent.worldY = freeDesk.y * TILE_SIZE;
+            agent.atDesk = true;
+        }
+        
+        // Procesar mensaje
+        async function processAgentMessage(agent, userMsg) {
+            if(agent.isExternal && agent.apiKey) {
+                return await callExternalAPI(agent, userMsg);
+            } else if(agent.skillData) {
+                if(agent.skillData.requiresApi && !agent.apiKey) {
+                    return agent.skillData.needsApiMessage || "⚠️ Skill requiere API Key. Añade el agente externamente.";
+                }
+                return agent.skillData.process(userMsg, agent.apiKey);
+            }
+            return "Agente no configurado.";
+        }
+        
+        async function callExternalAPI(agent, message) {
+            try {
+                if(agent.apiType === 'openai') {
+                    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+                        method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${agent.apiKey}`},
+                        body:JSON.stringify({model: agent.model || 'gpt-3.5-turbo', messages:[{role:'user',content:message}]})
+                    });
+                    const data = await res.json();
+                    return data.choices?.[0]?.message?.content || "Error API.";
+                } else {
+                    return "Agente externo conectado: " + message;
+                }
+            } catch(e) {
+                return `⚠️ Error: ${e.message}`;
+            }
+        }
+        
+        // Enviar mensaje al agente seleccionado
+        async function sendToAgent() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if(!msg) return;
+            const agent = agents.find(a => a.id === selectedAgentId);
+            if(!agent) { addChatMsg("Sistema", "Selecciona un agente."); return; }
+            addChatMsg("Tú → "+agent.name, msg);
+            input.value = '';
+            agent.state = 'thinking';
+            agent.shortStatus = "🤔 pensando...";
+            agent.bubbleText = "🤔 ...";
+            agent.bubbleTimer = 40;
+            renderOffice();
+            let reply = await processAgentMessage(agent, msg);
+            agent.state = 'working';
+            agent.shortStatus = "✅ activo";
+            agent.bubbleText = reply.substring(0, 70);
+            agent.bubbleTimer = 120;
+            addChatMsg(agent.name, reply.substring(0, 300));
+            renderOffice();
+        }
+        
+        // Project Manager: inteligencia para orquestar agentes
+        async function executePMCommand() {
+            const cmd = document.getElementById('pmCommand').value.trim();
+            if(!cmd) { addChatMsg("Project Manager", "Escribe una orden para ejecutar."); return; }
+            addChatMsg("📋 PM Orden", cmd);
+            document.getElementById('pmCommand').value = '';
+            
+            // Simular análisis de la orden del PM
+            const lowerCmd = cmd.toLowerCase();
+            if(lowerCmd.includes("crear") && lowerCmd.includes("agente")) {
+                // Crear nuevo agente según necesidad
+                let newSkill = null;
+                if(lowerCmd.includes("seguridad")) {
+                    newSkill = { name: "🛡️ Security Agent", skillType: "security", shortDesc: "Revisión de seguridad", icon: "🔒", requiresApi: false,
+                        process: (input) => "🔒 Análisis de seguridad: Revisión de vulnerabilidades, mejores prácticas y parches recomendados. " + input };
+                } else if(lowerCmd.includes("ui") || lowerCmd.includes("ux")) {
+                    newSkill = anthropicSkills.find(s => s.name.includes("Frontend Design"));
+                } else {
+                    newSkill = { name: "🧠 New Agent", skillType: "custom", shortDesc: "Agente personalizado", icon: "✨", requiresApi: false,
+                        process: (input) => "✨ Nuevo agente procesando: " + input };
+                }
+                if(newSkill) {
+                    let newAgent = {
+                        id: nextId++,
+                        name: newSkill.name,
+                        skillData: newSkill,
+                        isExternal: false,
+                        icon: newSkill.icon,
+                        color: `#${Math.floor(Math.random()*0x88aaaa+0x447777).toString(16)}`,
+                        shortStatus: "listo",
+                        state: 'idle',
+                        worldX: 0, worldY: 0, targetDesk: null, atDesk: false
+                    };
+                    assignDeskToAgent(newAgent);
+                    agents.push(newAgent);
+                    addChatMsg("Project Manager", `✨ Nuevo agente "${newSkill.name}" creado y añadido a la oficina.`);
+                    updateAgentsListUI();
+                }
+            } else if(lowerCmd.includes("estado") || lowerCmd.includes("reporte")) {
+                let report = `📊 Estado de la oficina: ${agents.length} agentes activos.\n`;
+                agents.forEach(a => { report += `- ${a.name}: ${a.shortStatus}\n`; });
+                addChatMsg("Project Manager", report);
+            } else if(lowerCmd.includes("asignar") && lowerCmd.includes("tarea")) {
+                let targetAgent = agents.find(a => a.name.toLowerCase().includes("frontend") || a.name.toLowerCase().includes("ui"));
+                if(targetAgent) {
+                    addChatMsg("Project Manager", `📌 Tarea asignada a ${targetAgent.name}: "${cmd}".`);
+                    targetAgent.bubbleText = "📋 Nueva tarea recibida";
+                    targetAgent.bubbleTimer = 100;
+                    targetAgent.state = 'working';
+                } else {
+                    addChatMsg("Project Manager", "No encontré un agente adecuado para esa tarea.");
+                }
+            } else if(lowerCmd.includes("crear") && lowerCmd.includes("skill")) {
+                addChatMsg("Project Manager", "Para crear una skill personalizada, usa el botón '+ Vincular Nuevo Agente' y define su comportamiento.");
+            } else {
+                addChatMsg("Project Manager", `Comando "${cmd}" procesado. Puedo: 'Crear un agente de seguridad', 'Reporte de estado', 'Asignar tarea a Diseñador UI'.`);
+            }
+            renderOffice();
+        }
+        
+        function addChatMsg(sender, text) {
+            const chatDiv = document.getElementById('chatLog');
+            const msgDiv = document.createElement('div');
+            msgDiv.innerHTML = `<span style="color:#b3e4c2;">[${sender}]:</span> ${text}`;
+            chatDiv.appendChild(msgDiv);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+            if(chatDiv.children.length > 40) chatDiv.removeChild(chatDiv.children[0]);
+        }
+        
+        // Cargar todas las skills predefinidas
+        function loadPredefinedSkills() {
+            anthropicSkills.forEach(skill => {
+                let newAgent = {
+                    id: nextId++,
+                    name: skill.name,
+                    skillData: skill,
+                    isExternal: false,
+                    icon: skill.icon,
+                    color: `#${Math.floor(Math.random()*0x88aaaa+0x447777).toString(16)}`,
+                    shortStatus: "listo",
+                    state: 'idle',
+                    worldX: 0, worldY: 0, targetDesk: null, atDesk: false,
+                    bubbleText: null, bubbleTimer: 0
+                };
+                assignDeskToAgent(newAgent);
+                agents.push(newAgent);
+            });
+            // Asegurar que el PM aparezca en la lista
+            updateAgentsListUI();
+            if(agents.length) selectedAgentId = agents[0].id;
+            renderOffice();
+        }
+        
+        function updateAgentsListUI() {
+            const container = document.getElementById('agentsListContainer');
+            if(!agents.length) { container.innerHTML = '<div style="color:#7f8fa4;">— Cargando agentes —</div>'; return; }
+            let html = '';
+            agents.forEach(agent => {
+                let selectedClass = (selectedAgentId === agent.id) ? 'selected' : '';
+                let apiBadge = (agent.skillData && agent.skillData.requiresApi) ? '<span class="badge-api required">🔌 API</span>' : '<span class="badge-api local">⚙️ LOCAL</span>';
+                html += `<div class="agent-card ${selectedClass}" data-id="${agent.id}">
+                            <div class="agent-name">${agent.icon} ${agent.name} ${apiBadge}</div>
+                            <div class="agent-status"><span>${agent.shortStatus || 'activo'}</span><span class="skill-tag">${agent.skillData?.skillType || 'personalizado'}</span></div>
+                         </div>`;
+            });
+            container.innerHTML = html;
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const id = parseInt(card.dataset.id);
+                    selectedAgentId = id;
+                    const agentSel = agents.find(a => a.id === id);
+                    document.getElementById('selectedAgentName').innerHTML = agentSel ? agentSel.name : '(ninguno)';
+                    updateAgentsListUI();
+                });
+            });
+            if(selectedAgentId && agents.find(a=>a.id===selectedAgentId)) {
+                let sel = agents.find(a=>a.id===selectedAgentId);
+                document.getElementById('selectedAgentName').innerHTML = sel.name;
+            } else if(agents.length) {
+                selectedAgentId = agents[0].id;
+                document.getElementById('selectedAgentName').innerHTML = agents[0].name;
+                updateAgentsListUI();
+            }
+        }
+        
+        // Modal para agentes externos
+        const modal = document.getElementById('agentModal');
+        const openBtn = document.getElementById('openModalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const confirmBtn = document.getElementById('confirmAgentBtn');
+        
+        openBtn.onclick = () => { modal.style.display = 'flex'; };
+        closeBtn.onclick = () => { modal.style.display = 'none'; };
+        confirmBtn.onclick = () => {
+            let name = document.getElementById('agentName').value.trim();
+            let type = document.getElementById('agentType').value;
+            let apiKey = document.getElementById('apiKey').value.trim();
+            let model = document.getElementById('modelName').value.trim();
+            if(!name || !apiKey) { alert("Nombre y API Key requeridos"); return; }
+            let newAgent = {
+                id: nextId++,
+                name: name,
+                isExternal: true,
+                apiType: type,
+                apiKey: apiKey,
+                model: model || (type==='openai'?'gpt-3.5-turbo':'claude-3-haiku'),
+                icon: "🌐",
+                shortStatus: "conectado",
+                state: 'idle',
+                worldX: 0, worldY: 0, targetDesk: null, atDesk: false
+            };
+            assignDeskToAgent(newAgent);
+            agents.push(newAgent);
+            updateAgentsListUI();
+            modal.style.display = 'none';
+            addChatMsg("Sistema", `➕ Agente externo "${name}" vinculado con API.`);
+            document.getElementById('apiKey').value = '';
+            document.getElementById('agentName').value = '';
+        };
+        
+        function updateAgentsMovement() {
+            for(let agent of agents) {
+                if(!agent.targetDesk) continue;
+                const targetX = agent.targetDesk.x * TILE_SIZE;
+                const targetY = agent.targetDesk.y * TILE_SIZE;
+                let dx = targetX - agent.worldX;
+                let dy = targetY - agent.worldY;
+                if(Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+                    agent.worldX = targetX;
+                    agent.worldY = targetY;
+                    agent.atDesk = true;
+                } else {
+                    agent.worldX += Math.sign(dx) * Math.min(1.2, Math.abs(dx));
+                    agent.worldY += Math.sign(dy) * Math.min(1.2, Math.abs(dy));
+                    agent.atDesk = false;
+                }
+            }
+        }
+        
+        function renderOffice() {
+            drawOffice();
+            for(let agent of agents) {
+                let screenX = agent.worldX, screenY = agent.worldY;
+                if(screenX >=0 && screenY >=0 && screenX < MAP_W*TILE_SIZE && screenY < MAP_H*TILE_SIZE) {
+                    drawAgent(agent, screenX, screenY, animCounter);
+                    if(agent.bubbleText && agent.bubbleTimer > 0) {
+                        ctx.fillStyle = '#ffffdd';
+                        ctx.font = "12px monospace";
+                        let metrics = ctx.measureText(agent.bubbleText);
+                        let bubbleW = Math.max(50, metrics.width + 16);
+                        ctx.fillStyle = "#fff2cf";
+                        ctx.fillRect(screenX+4, screenY-34, bubbleW, 22);
+                        ctx.fillStyle = "#1a2a2a";
+                        ctx.fillText(agent.bubbleText, screenX+10, screenY-20);
+                        agent.bubbleTimer -= 1;
+                    }
+                }
+            }
+            animCounter = (animCounter+1) % 60;
+        }
+        
+        function animate() {
+            updateAgentsMovement();
+            renderOffice();
+            requestAnimationFrame(animate);
+        }
+        
+        window.addEventListener('load', () => {
+            loadPredefinedSkills();
+            animate();
+            document.getElementById('sendChatBtn').addEventListener('click', sendToAgent);
+            document.getElementById('chatInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendToAgent(); });
+            document.getElementById('execPmBtn').addEventListener('click', executePMCommand);
+            addChatMsg("PixelOS", "✅ Oficina mejorada: 13 skills de Anthropic cargadas. El Project Manager te ayudará a coordinar.");
+        });
+        window.onclick = (e) => { if(e.target === modal) modal.style.display = 'none'; };
+    })();
+</script>
+</body>
+</html>

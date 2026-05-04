@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pixel Agents PRO - Oficina Multi-Agente con Project Manager</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Local CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="pixel-container">
+    <div class="pixel-title">◢ PIXEL AGENTS ◣ | Oficina Virtual Inteligente</div>
+    <div class="main-panel">
+        
+        <!-- Oficina 2D -->
+        <div class="office-area">
+            <canvas id="officeCanvas" width="864" height="544" style="width:864px;height:544px"></canvas>
+        </div>
+
+        <!-- Panel Lateral -->
+        <div class="sidebar">
+            
+            <!-- Project Manager -->
+            <div class="pm-card" id="pmSelector">
+                <h4>👔 PROJECT MANAGER</h4>
+                <div>Orquesta y coordina a todos los agentes</div>
+            </div>
+
+            <!-- Lista de Agentes -->
+            <div>
+                <div class="section-title">
+                    <span>🧠 AGENTES ACTIVOS</span>
+                    <span id="agentCountBadge" style="background:#30363d; padding:2px 8px; border-radius:10px; font-size:11px;">0</span>
+                </div>
+                <div class="agents-list" id="agentsListContainer">
+                    <!-- Cards will be injected by agents.js -->
+                </div>
+            </div>
+
+            <!-- Comandos PM -->
+            <div class="pm-commands">
+                <div class="section-title">🎯 COMANDOS DEL PM</div>
+                <textarea id="pmCommand" placeholder="Ej: Crear un nuevo agente de seguridad, Asignar nueva tarea a Diseñador UI..."></textarea>
+                <button id="execPmBtn" style="width:100%">▶ EJECUTAR ORDEN</button>
+            </div>
+
+            <!-- Detalles del Agente: Chat y Logs -->
+            <div class="details-panel">
+                <div class="section-title">
+                    <span id="selectedAgentName">Selecciona un Agente</span>
+                </div>
+                <div class="tabs">
+                    <div class="tab active" id="tabChat" onclick="switchTab('chat')">💬 Chat</div>
+                    <div class="tab" id="tabHistory" onclick="switchTab('history')">📜 Historial</div>
+                    <div class="tab" id="tabCompleted" onclick="switchTab('completed')">✅ Tareas</div>
+                </div>
+                
+                <!-- Chat View -->
+                <div id="viewChat">
+                    <div class="chat-messages" id="chatLog">
+                        <!-- Chat messages injected here -->
+                    </div>
+                    <div class="chat-input-row">
+                        <input type="text" id="chatInput" placeholder="Mensaje para el agente..." style="flex:1">
+                        <button id="sendChatBtn">➤ ENVIAR</button>
+                    </div>
+                </div>
+
+                <!-- History View -->
+                <div id="viewHistory" style="display:none;">
+                    <div class="history-logs" id="historyLog">
+                        <!-- Logs injected here -->
+                    </div>
+                </div>
+
+                <!-- Completed Tasks View -->
+                <div id="viewCompleted" style="display:none;">
+                    <div class="history-logs" id="completedTasksLog">
+                        <!-- Completed tasks injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón de añadir agente -->
+            <button id="openModalBtn" class="add-agent-btn">+ VINCULAR NUEVO AGENTE EXTERNO</button>
+            
+            <footer>🔐 Persistencia local activada. Datos seguros en tu navegador.</footer>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para añadir agente externo -->
+<div id="agentModal" class="modal">
+    <div class="modal-content">
+        <h3>🔌 Vincular Agente IA Externo</h3>
+        <label>🤖 Nombre:</label>
+        <input type="text" id="agentName" placeholder="Ej: Asistente GPT Plus">
+        
+        <label>🧩 Proveedor:</label>
+        <select id="agentType">
+            <option value="openai">OpenAI (GPT-3.5/4)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="custom">API Personalizada</option>
+        </select>
+        
+        <label>🔑 API Key:</label>
+        <input type="password" id="apiKey" placeholder="sk-... o clave">
+        
+        <label>📌 Modelo (opcional):</label>
+        <input type="text" id="modelName" placeholder="gpt-3.5-turbo / claude-3-haiku">
+        
+        <div class="modal-actions">
+            <button id="closeModalBtn" class="secondary">Cancelar</button>
+            <button id="confirmAgentBtn">✅ Conectar Agente</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts modulares -->
+<script src="db.js"></script>
+<script src="skills.js"></script>
+<script src="office.js"></script>
+<script src="agents.js"></script>
+
+<script>
+    function switchTab(tabName) {
+        document.getElementById('tabChat').classList.remove('active');
+        document.getElementById('tabHistory').classList.remove('active');
+        document.getElementById('tabCompleted').classList.remove('active');
+        
+        document.getElementById('viewChat').style.display = 'none';
+        document.getElementById('viewHistory').style.display = 'none';
+        document.getElementById('viewCompleted').style.display = 'none';
+
+        if(tabName === 'chat') {
+            document.getElementById('tabChat').classList.add('active');
+            document.getElementById('viewChat').style.display = 'block';
+        } else if (tabName === 'history') {
+            document.getElementById('tabHistory').classList.add('active');
+            document.getElementById('viewHistory').style.display = 'block';
+        } else if (tabName === 'completed') {
+            document.getElementById('tabCompleted').classList.add('active');
+            document.getElementById('viewCompleted').style.display = 'block';
+            if (typeof renderCompletedTasksUI === 'function') renderCompletedTasksUI();
+        }
+    }
+</script>
+</body>
+</html>
