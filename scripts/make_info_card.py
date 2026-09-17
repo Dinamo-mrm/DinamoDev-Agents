@@ -20,7 +20,12 @@ svg = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="490" height="270" view
 <text x="24" y="82" fill="#30363d" font-size="11">────────────────────────────────────────</text>''']
 for i, (key, value) in enumerate(rows):
     y = 112 + i * 29
-    svg.append(f'<text x="24" y="{y}" fill="#69f0a0" font-size="12">{key:<9}</text><text x="135" y="{y}" fill="#c9d1d9" font-size="12">{html.escape(value)}</text><g opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".35s" begin="{i * .14:.2f}s" fill="freeze"/></g>')
+    delay = i * 0.14
+    svg.append(
+        f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".35s" begin="{delay:.2f}s" fill="freeze"/>'
+        f'<text x="24" y="{y}" fill="#69f0a0" font-size="12">{html.escape(key):&lt;9}</text>'
+        f'<text x="135" y="{y}" fill="#c9d1d9" font-size="12">{html.escape(value)}</text></g>'
+    )
 svg.append('<text x="24" y="255" fill="#8b949e" font-size="10">status: online · mode: autonomous engineering</text></svg>')
 with open("info-card.svg", "w", encoding="utf-8") as handle:
     handle.write("".join(svg))
