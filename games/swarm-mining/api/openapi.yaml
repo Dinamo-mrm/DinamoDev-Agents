@@ -77,6 +77,67 @@ paths:
                         discovered_at:
                           type: string
                           format: date-time
+  /v1/dungeons/expeditions:
+    get:
+      summary: List dungeon expeditions for an owned Guild
+      parameters:
+        - name: guildId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Expedition history
+    post:
+      summary: Start a server-authoritative dungeon expedition
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId, dungeonCode, dungeonRank, agentIds]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
+                dungeonCode:
+                  type: string
+                  pattern: "^[a-z0-9_]{3,40}$"
+                dungeonRank:
+                  type: string
+                  enum: [E, D, C, B, A, S]
+                agentIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 4
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        "201":
+          description: Expedition started and energy reserved
+        "409":
+          description: Party unavailable or insufficient energy
+  /v1/dungeons/expeditions/{expeditionId}/resolve:
+    post:
+      summary: Resolve a ready expedition for its owning player
+      parameters:
+        - name: expeditionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Server-calculated result and reward
+        "409":
+          description: Expedition is not ready
   /v1/inventory:
     get:
       summary: List inventory for an owned Guild
