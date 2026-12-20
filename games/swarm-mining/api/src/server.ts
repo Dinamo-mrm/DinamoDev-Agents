@@ -85,12 +85,13 @@ app.get("/v1/guilds/:guildId/state", { preHandler: requirePlayer }, async (reque
   if (error) return reply.code(500).send({ error: "guild_lookup_failed" });
   if (!guild) return reply.code(404).send({ error: "guild_not_found" });
 
-  const [agents, inventory] = await Promise.all([
+  const [agents, inventory, discoveries] = await Promise.all([
     db.schema("game").from("agent_units").select("id,agent_code,role,rank,status").eq("guild_id", guild.id),
-    db.schema("game").from("inventory").select("resource_code,quantity,updated_at").eq("guild_id", guild.id)
+    db.schema("game").from("inventory").select("resource_code,quantity,updated_at").eq("guild_id", guild.id),
+    db.schema("game").from("guild_discoveries").select("node_id,discovered_at").eq("guild_id", guild.id).order("discovered_at", { ascending: false })
   ]);
-  if (agents.error || inventory.error) return reply.code(500).send({ error: "guild_state_failed" });
-  return { guild, agents: agents.data, inventory: inventory.data };
+  if (agents.error || inventory.error || discoveries.error) return reply.code(500).send({ error: "guild_state_failed" });
+  return { guild, agents: agents.data, inventory: inventory.data, discoveries: discoveries.data };
 });
 
 app.get("/v1/inventory", { preHandler: requirePlayer }, async (request: any, reply) => {
