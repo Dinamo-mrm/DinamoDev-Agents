@@ -6,7 +6,7 @@ on:
       - "games/swarm-mining/api/**"
       - ".github/workflows/swarm-mining-api.yml"
   push:
-    branches: [master]
+    branches: [master, feature/swarm-mining-economy-m1]
     paths:
       - "games/swarm-mining/api/**"
       - ".github/workflows/swarm-mining-api.yml"
