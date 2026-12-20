@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "games/swarm-mining/api/**"
+      - "games/swarm-mining/supabase/migrations/**"
       - ".github/workflows/swarm-mining-api.yml"
   push:
     branches: [master, feature/swarm-mining-economy-m1]
