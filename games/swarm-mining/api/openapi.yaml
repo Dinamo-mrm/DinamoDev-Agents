@@ -180,6 +180,7 @@ paths:
                   enum: [explore, excavate, refine, craft, deliver, quality_check]
                 objective:
                   type: object
+                  description: For taskType=excavate, requires nodeId as UUID; toolCode defaults to pickaxe_e.
                 resourceBudget:
                   type: object
                   properties:
@@ -191,6 +192,7 @@ paths:
                       type: number
                       minimum: 0
                       maximum: 30
+                      description: Excavation tasks require at least 5 ENERGY; other task types may use 0.
                 priority:
                   type: integer
                   minimum: 1
