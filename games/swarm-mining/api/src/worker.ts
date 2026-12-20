@@ -29,8 +29,8 @@ process.on("SIGINT", () => { stopping = true; });
 process.on("SIGTERM", () => { stopping = true; });
 
 async function executeTask(task: ClaimedTask) {
-  // M1 execution is deliberately simulation-only: no inventory, GOLD, ENERGY,
-  // wallet, external API or blockchain mutation is performed by this worker.
+  // Excavation is the only live gameplay handler and runs through a fenced,
+  // idempotent SQL RPC. Every other handler remains simulation-only.
   switch (task.task_type) {
     case "explore":
       return { mode: "simulation", action: "exploration_report", discovered: [], note: "Exploration handler scaffold; map-node integration pending." };
