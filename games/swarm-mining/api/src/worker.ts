@@ -21,6 +21,7 @@ type ClaimedTask = {
   resource_budget: Record<string, unknown>;
   guild_id: string;
   agent_unit_id: string | null;
+  requested_by: string;
 };
 
 let stopping = false;
@@ -33,8 +34,14 @@ async function executeTask(task: ClaimedTask) {
   switch (task.task_type) {
     case "explore":
       return { mode: "simulation", action: "exploration_report", discovered: [], note: "Exploration handler scaffold; map-node integration pending." };
-    case "excavate":
-      return { mode: "simulation", action: "excavation_report", extracted: [], note: "Excavation RPC integration pending; no resources were minted." };
+    case "excavate": {
+      const { data, error } = await db.schema("game").rpc("execute_agent_excavation", {
+        p_task_id: task.id,
+        p_worker_id: env.WORKER_ID
+      });
+      if (error) throw error;
+      return data as Record<string, unknown>;
+    }
     case "refine":
     case "craft":
       return { mode: "simulation", action: "production_report", produced: [], note: "Recipe and inventory transaction integration pending." };
@@ -89,7 +96,7 @@ async function main() {
         const result = await executeTask(task);
         if (leaseLost) throw new Error("worker_lease_lost");
         await finalize(task.id, executionId, true, result);
-        console.info(JSON.stringify({ event: "task_completed", taskId: task.id, executionId, mode: "simulation" }));
+        console.info(JSON.stringify({ event: "task_completed", taskId: task.id, executionId, mode: result.mode ?? "simulation" }));
       } catch (taskError) {
         const message = taskError instanceof Error ? taskError.message : "unknown_task_error";
         if (!leaseLost) {
