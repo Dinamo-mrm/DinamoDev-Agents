@@ -47,6 +47,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 6. `006_excavation_energy_balance.sql`
 7. `007_hybrid_autonomy_policy.sql`
 8. `008_worker_leases.sql`
+9. `009_agent_excavation_execution.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -72,5 +73,6 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - La API permite crear, listar, pausar, reanudar y cancelar tareas autorizadas. La RPC `claim_next_agent_task` reserva una tarea de forma atómica y asigna un agente disponible por rol; `finish_agent_task` registra su resultado y libera al agente.
 - La migración 008 añade leases de 60 segundos, heartbeats cada 20 segundos, fencing por `worker_id` y recuperación de tareas vencidas. Los intentos están limitados a 3; al agotarlos, la tarea pasa a `failed` y el agente se libera.
 - Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica, heartbeat y finalización protegida por el lease. Ejecutar con `npm run worker`.
-- **El worker actual sigue siendo un scaffold de simulación:** registra informes de exploración/excavación/producción/entrega sin modificar inventario, GOLD, ENERGY, wallet ni blockchain. No debe confundirse con la ejecución real de misiones.
-- Pendiente: conectar cada handler con RPC transaccionales de juego, resolver el presupuesto reservado al cancelar/fallar, validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
+- La excavación ya dispone de un flujo real para tareas `excavate`: el worker invoca `execute_agent_excavation`, que valida el lease, el nodo y un presupuesto mínimo de 5 ENERGY, y delega en `excavate_node`. La extracción, el consumo de energía y el ledger se realizan en la transacción SQL existente; la clave idempotente deriva del ID de tarea para evitar duplicados tras reintentos.
+- **Los demás handlers continúan en simulación:** exploración, refinado, fabricación, entrega y QA no modifican inventario, GOLD ni ENERGY. No hay operaciones MetaMask, blockchain ni pagos reales.
+- Pendiente: resolver el presupuesto reservado al cancelar/fallar, validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
