@@ -2,7 +2,8 @@
 begin;
 
 alter table game.agent_tasks
-  add column if not exists budget_released boolean not null default false;
+  add column if not exists budget_released boolean not null default false,
+  add column if not exists budget_consumed boolean not null default false;
 
 create or replace function game.release_agent_task_budget_on_terminal()
 returns trigger
@@ -25,11 +26,13 @@ begin
   v_energy := coalesce((new.resource_budget->>'energy')::numeric,0);
   v_usage_date := (new.created_at at time zone 'utc')::date;
 
-  update game.guild_daily_task_usage
-     set reserved_gold=greatest(0,reserved_gold-v_gold),
-         reserved_energy=greatest(0,reserved_energy-v_energy),
-         updated_at=now()
-   where guild_id=new.guild_id and usage_date=v_usage_date;
+  if not new.budget_consumed then
+    update game.guild_daily_task_usage
+       set reserved_gold=greatest(0,reserved_gold-v_gold),
+           reserved_energy=greatest(0,reserved_energy-v_energy),
+           updated_at=now()
+     where guild_id=new.guild_id and usage_date=v_usage_date;
+  end if;
 
   update game.agent_tasks set budget_released=true where id=new.id;
   new.budget_released := true;
