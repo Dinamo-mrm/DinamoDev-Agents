@@ -21,8 +21,6 @@ paths:
   /v1/guilds:
     post:
       summary: Create the player's guild
-      parameters:
-        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -67,6 +65,18 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/InventoryItem"
+                  discoveries:
+                    type: array
+                    items:
+                      type: object
+                      required: [node_id, discovered_at]
+                      properties:
+                        node_id:
+                          type: string
+                          format: uuid
+                        discovered_at:
+                          type: string
+                          format: date-time
   /v1/mining/excavate:
     post:
       summary: Request a mining action
@@ -89,8 +99,8 @@ paths:
                 toolCode:
                   type: string
       responses:
-        "202":
-          description: Mining job accepted
+        "200":
+          description: Mining result committed atomically
         "409":
           description: Node depleted or request already processed
   /v1/market/orders:
@@ -100,7 +110,7 @@ paths:
         "200":
           description: Open sell orders
     post:
-      summary: Create a buy or sell order
+      summary: Create a sell order (resource is escrowed)
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -109,16 +119,13 @@ paths:
           application/json:
             schema:
               type: object
-              required: [guildId, resourceCode, side, quantity, unitPrice]
+              required: [guildId, resourceCode, quantity, unitPrice]
               properties:
                 guildId:
                   type: string
                   format: uuid
                 resourceCode:
                   type: string
-                side:
-                  type: string
-                  enum: [sell]
                 quantity:
                   type: number
                   exclusiveMinimum: 0
@@ -139,6 +146,17 @@ paths:
             type: string
             format: uuid
         - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
       responses:
         "200":
           description: Trade settled
@@ -260,51 +278,6 @@ paths:
           description: Task updated
         "409":
           description: Task is not available for control
-  /v1/treasury/summary:
-    get:
-      summary: Get ledger-derived treasury summary
-      responses:
-        "200":
-          description: Gross, fees, costs, reserves and net totals
-  /v1/wallet/nonce:
-    post:
-      summary: Issue a short-lived one-time wallet nonce
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [walletAddress, chainId]
-              properties:
-                walletAddress:
-                  type: string
-                  pattern: "^0x[a-fA-F0-9]{40}$"
-                chainId:
-                  type: integer
-      responses:
-        "200":
-          description: Nonce and message to sign
-  /v1/wallet/verify:
-    post:
-      summary: Verify wallet signature and consume nonce
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [message, signature]
-              properties:
-                message:
-                  type: string
-                signature:
-                  type: string
-      responses:
-        "200":
-          description: Wallet linked
-        "401":
-          description: Invalid, expired or already-used nonce
 components:
   securitySchemes:
     bearerAuth:
