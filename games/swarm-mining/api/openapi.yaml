@@ -145,6 +145,33 @@ paths:
         "409":
           description: Order unavailable or insufficient inventory
 
+  /v1/market/orders/{orderId}/accept-npc:
+    post:
+      summary: Sell an escrowed order to the bounded virtual NPC Merchant
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: NPC purchase settled; returns gross, fee and seller net GOLD
+        "409":
+          description: Order unavailable or NPC treasury/daily budget exhausted
   /v1/agent-tasks:
     get:
       summary: List tasks for an owned Guild
