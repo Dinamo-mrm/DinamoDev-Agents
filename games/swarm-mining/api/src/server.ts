@@ -62,9 +62,10 @@ app.post("/v1/guilds", { preHandler: requirePlayer }, async (request: any, reply
   const parsed = guildSchema.safeParse(request.body);
   if (!parsed.success) return reply.code(400).send({ error: "invalid_payload", details: parsed.error.flatten() });
 
-  const { data, error } = await db.schema("game").from("guilds")
-    .insert({ owner_id: request.player.id, name: parsed.data.name })
-    .select("id,name,rank,created_at").single();
+  const { data, error } = await db.schema("game").rpc("create_guild_with_starter_agents", {
+    p_user_id: request.player.id,
+    p_name: parsed.data.name
+  });
 
   if (error?.code === "23505") return reply.code(409).send({ error: "guild_already_exists" });
   if (error) {
