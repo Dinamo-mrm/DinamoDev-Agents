@@ -25,14 +25,38 @@ Health check: `GET http://localhost:3010/health`.
 - No activar endpoints de blockchain hasta completar la revisión de seguridad.
 
 ## Estado de implementación
-Scaffold inicial: health, creación/consulta de Guild, inventario y endpoint de excavación que requiere la función SQL `game.excavate_node`. El endpoint de excavación no se considera operativo hasta aplicar y probar la migración RPC correspondiente.
+Implementación inicial de health, creación/consulta de Guild, inventario, excavación y mercado. Los endpoints requieren aplicar las migraciones y validar la base de datos antes de considerarse operativos.
 
 ## Economía M1
 - La Guild recibe 100 de oro virtual y 100 de energía inicial tras aplicar la migración 006.
 - La excavación consume 5 de energía y exige la herramienta inicial `pickaxe_e`.
 - Las órdenes de venta reservan recursos al publicarse.
 - La aceptación de una orden transfiere el recurso y el oro virtual de forma atómica.
-- Comisión de mercado inicial: 2%, quemada como sumidero de balance.
+- Comisión de mercado inicial: 2%, registrada en el ledger global de economía como sumidero.
 - La API expone `GET /v1/market/orders`, `POST /v1/market/orders` y `POST /v1/market/orders/:orderId/accept`.
 - Solo se implementan órdenes de venta en esta fase; no se habilitan retiros, depósitos ni pagos reales.
 - El contrato OpenAPI documenta únicamente las rutas implementadas. La vinculación MetaMask se mantiene como trabajo posterior.
+
+## Orden de migraciones
+Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
+1. `001_swarm_mining_core.sql`
+2. `002_excavation_rpc.sql`
+3. `003_service_role_grants.sql`
+4. `004_guild_onboarding_rpc.sql`
+5. `005_market_economy.sql`
+6. `006_excavation_energy_balance.sql`
+
+El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
+
+## Configuración Supabase
+- Exponer el esquema `game` en API Settings → Exposed schemas para las llamadas PostgREST del backend.
+- Confirmar `USAGE` de `service_role` sobre `game` (migración 003).
+- Nunca incluir `SUPABASE_SERVICE_ROLE_KEY` en Godot, navegador, repositorio ni variables `VITE_*`.
+- Configurar `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PORT` y `CORS_ORIGIN` en el entorno del servidor.
+- Ejecutar `npm run typecheck` y `npm run build` antes de desplegar.
+
+## Limitaciones conocidas
+- El listado del mercado es público para jugadores autenticados; las mutaciones verifican la propiedad de la Guild en RPC.
+- No hay compradores NPC automáticos, tareas offline ni pagos reales en esta entrega.
+- La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
+- No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
