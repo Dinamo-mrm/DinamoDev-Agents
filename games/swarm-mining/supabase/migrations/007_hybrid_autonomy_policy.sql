@@ -95,19 +95,36 @@ end;
 $fn$;
 
 create or replace function game.claim_next_agent_task(p_worker_id text) returns jsonb language plpgsql security definer set search_path = '' as $fn$
-declare v_task game.agent_tasks%rowtype; v_policy game.guild_autonomy_settings%rowtype; v_active integer;
+declare v_task game.agent_tasks%rowtype; v_policy game.guild_autonomy_settings%rowtype; v_agent game.agent_units%rowtype; v_active integer; v_required_role text;
 begin
   if p_worker_id is null or length(trim(p_worker_id)) < 3 or length(p_worker_id) > 100 then raise exception using errcode='22023', message='invalid_worker_id'; end if;
-  select t.* into v_task from game.agent_tasks t join game.guild_autonomy_settings s on s.guild_id=t.guild_id where t.status='queued' and s.autonomy_mode='hybrid' order by t.priority desc,t.created_at limit 1 for update of t skip locked;
+  select t.* into v_task from game.agent_tasks t join game.guild_autonomy_settings s on s.guild_id=t.guild_id
+    where t.status='queued' and s.autonomy_mode='hybrid'
+      and t.created_at >= now() - make_interval(hours => s.max_offline_hours)
+    order by t.priority desc,t.created_at limit 1 for update of t skip locked;
   if not found then return jsonb_build_object('claimed',false); end if;
   select * into v_policy from game.guild_autonomy_settings where guild_id=v_task.guild_id for update;
   select count(*) into v_active from game.agent_tasks where guild_id=v_task.guild_id and status='running';
   if v_active >= v_policy.max_concurrent_tasks then return jsonb_build_object('claimed',false,'reason','concurrency_limit'); end if;
-  update game.agent_tasks set status='running',started_at=coalesce(started_at,now()) where id=v_task.id returning * into v_task;
-  return jsonb_build_object('claimed',true,'task',to_jsonb(v_task),'workerId',p_worker_id);
+  v_required_role := case v_task.task_type when 'explore' then 'scout' when 'excavate' then 'miner' when 'refine' then 'alchemist' when 'craft' then 'alchemist' when 'deliver' then 'merchant' when 'quality_check' then 'qa' end;
+  select * into v_agent from game.agent_units where guild_id=v_task.guild_id and role=v_required_role and status='idle' order by agent_code limit 1 for update skip locked;
+  if not found then return jsonb_build_object('claimed',false,'reason','no_available_agent'); end if;
+  update game.agent_units set status='working' where id=v_agent.id;
+  update game.agent_tasks set status='running',agent_unit_id=v_agent.id,started_at=coalesce(started_at,now()) where id=v_task.id returning * into v_task;
+  return jsonb_build_object('claimed',true,'task',to_jsonb(v_task),'agent',jsonb_build_object('id',v_agent.id,'agentCode',v_agent.agent_code,'role',v_agent.role),'workerId',p_worker_id);
 end;
 $fn$;
 
+create or replace function game.finish_agent_task(p_task_id uuid,p_success boolean,p_result jsonb default '{}'::jsonb) returns jsonb language plpgsql security definer set search_path = '' as $fn$
+declare v_task game.agent_tasks%rowtype;
+begin
+  select * into v_task from game.agent_tasks where id=p_task_id and status='running' for update;
+  if not found then raise exception using errcode='P0001',message='running_task_not_found'; end if;
+  update game.agent_tasks set status=case when p_success then 'completed' else 'failed' end,result=coalesce(p_result,'{}'::jsonb),finished_at=now() where id=p_task_id returning * into v_task;
+  if v_task.agent_unit_id is not null then update game.agent_units set status='idle' where id=v_task.agent_unit_id and status='working'; end if;
+  return to_jsonb(v_task);
+end;
+$fn$;
 create or replace function game.set_agent_task_status(p_user_id uuid,p_guild_id uuid,p_task_id uuid,p_status text) returns jsonb language plpgsql security definer set search_path = '' as $fn$
 declare v_task game.agent_tasks%rowtype;
 begin
@@ -122,10 +139,12 @@ $fn$;
 revoke all on function game.apply_default_guild_autonomy_policy() from public,anon,authenticated;
 revoke all on function game.create_agent_task(uuid,uuid,text,jsonb,jsonb,smallint,text) from public,anon,authenticated;
 revoke all on function game.claim_next_agent_task(text) from public,anon,authenticated;
+revoke all on function game.finish_agent_task(uuid,boolean,jsonb) from public,anon,authenticated;
 revoke all on function game.set_agent_task_status(uuid,uuid,uuid,text) from public,anon,authenticated;
 grant execute on function game.apply_default_guild_autonomy_policy() to service_role;
 grant execute on function game.create_agent_task(uuid,uuid,text,jsonb,jsonb,smallint,text) to service_role;
 grant execute on function game.claim_next_agent_task(text) to service_role;
+grant execute on function game.finish_agent_task(uuid,boolean,jsonb) to service_role;
 grant execute on function game.set_agent_task_status(uuid,uuid,uuid,text) to service_role;
 
 insert into game.guild_autonomy_settings(guild_id,autonomy_mode,risk_policy) select id,'hybrid','balanced' from game.guilds on conflict(guild_id) do nothing;
