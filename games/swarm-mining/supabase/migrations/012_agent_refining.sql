@@ -43,6 +43,7 @@ declare
   v_output numeric(30,8);
   v_recipe_code text;
   v_result jsonb;
+  v_existing game.ledger_entries%rowtype;
 begin
   select * into v_task from game.agent_tasks
    where id=p_task_id and status='running' and task_type in ('refine','craft')
@@ -66,6 +67,21 @@ begin
    where code=v_recipe_code and enabled;
   if not found then
     raise exception using errcode='P0001',message='refining_recipe_unavailable';
+  end if;
+
+  -- A worker may lose its lease after the transaction commits. Replay from the
+  -- task-scoped output ledger instead of consuming the ingredients a second time.
+  select * into v_existing from game.ledger_entries
+   where idempotency_key='refine:'||v_task.id::text||':output';
+  if found then
+    if v_existing.guild_id <> v_task.guild_id or v_existing.event_type <> 'refine_output'
+       or v_existing.resource_code <> v_recipe.output_resource_code then
+      raise exception using errcode='P0001',message='refine_idempotency_conflict';
+    end if;
+    update game.agent_tasks set budget_consumed=true where id=v_task.id;
+    return jsonb_build_object('mode','gameplay','action','refine','replayed',true,
+      'taskId',v_task.id,'guildId',v_task.guild_id,'recipeCode',v_recipe.code,
+      'output',jsonb_build_object('resourceCode',v_existing.resource_code,'quantity',v_existing.delta));
   end if;
 
   v_a_cost := v_recipe.input_a_per_batch * v_batches;
