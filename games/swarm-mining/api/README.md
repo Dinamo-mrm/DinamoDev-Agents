@@ -59,6 +59,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 11. `011_agent_exploration.sql`
 12. `012_agent_refining.sql`
 13. `013_npc_merchant.sql`
+14. `014_dungeon_engine.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -75,6 +76,17 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
 - No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
 
+
+## Dungeon Engine (M1)
+- La migración 014 crea expediciones, encuentros y RPC transaccionales de inicio/resolución.
+- Inicio: `POST /v1/dungeons/expeditions`, con `guildId`, `dungeonCode`, `dungeonRank`, 1–4 `agentIds` y cabecera `Idempotency-Key`.
+- Coste: 5 ENERGY por agente. Los agentes deben pertenecer a la Guild y estar idle; pasan a working durante la expedición.
+- Resolución: `POST /v1/dungeons/expeditions/:expeditionId/resolve`. Se habilita después de 60 segundos y calcula el resultado en SQL; no acepta recompensas ni resultados del cliente.
+- Recompensa inicial: hierro para rangos E–B y cristal para A–S. La cantidad depende del rango y tamaño del grupo. El resultado y los movimientos quedan en inventario y ledger.
+- Historial: `GET /v1/dungeons/expeditions?guildId=...`.
+- La resolución es idempotente y la API limita el acceso al propietario de la Guild.
+- Limitación: resolución bajo demanda; combate por turnos, habilidades, jefes avanzados, loot tables configurables y worker automático quedan para la siguiente iteración.
+- No se ha aplicado ni probado esta migración contra Supabase staging.
 
 ## Autonomía M1 aprobada
 - Modo: **híbrido**; riesgo: **equilibrado**.
