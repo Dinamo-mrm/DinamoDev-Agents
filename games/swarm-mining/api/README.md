@@ -58,7 +58,7 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 
 ## Limitaciones conocidas
 - El listado del mercado es público para jugadores autenticados; las mutaciones verifican la propiedad de la Guild en RPC.
-- No hay compradores NPC automáticos, tareas offline ni pagos reales en esta entrega.
+- No hay compradores NPC automáticos, worker dispatcher continuo ni ejecución offline demostrada en esta entrega.
 - La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
 - No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
 
@@ -68,4 +68,5 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - La migración 007 crea la configuración por Guild y la cola durable de tareas.
 - Límites iniciales: 3 tareas concurrentes, 10 GOLD por tarea, 20 GOLD/día, 30 ENERGY/día y 8 horas offline por ventana.
 - Las órdenes de mercado autónomas y acciones externas permanecen deshabilitadas.
-- La cola aún no tiene dispatcher ni RPC de claim atómico; no anunciar ejecución offline hasta completar API, scheduler y pruebas de concurrencia.
+- La API permite crear, listar, pausar, reanudar y cancelar tareas autorizadas. La RPC `claim_next_agent_task` reserva una tarea de forma atómica y asigna un agente disponible por rol; `finish_agent_task` registra su resultado y libera al agente.
+- Aún falta un worker/scheduler autenticado que invoque estas RPC, ejecute habilidades reales y gestione recuperación/reintentos. Por tanto, la ejecución offline no está activa todavía.
