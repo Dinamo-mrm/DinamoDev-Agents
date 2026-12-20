@@ -24,6 +24,13 @@ Health check: `GET http://localhost:3010/health`.
 - Las mutaciones de recursos deben usar RPC transaccionales e idempotencia.
 - No activar endpoints de blockchain hasta completar la revisión de seguridad.
 
+## Alchemist (M1)
+- Las tareas `refine` y `craft` se ejecutan mediante `game.execute_agent_refine`, protegida por el lease del worker.
+- Receta inicial: `crystal_essence` (2 crystal + 1 iron + 2 energy por lote → 1 essence).
+- Consumo de ingredientes, energía, producción de inventario y asientos de ledger ocurren en una única transacción SQL.
+- Payload: `objective.recipeCode` (opcional; por defecto `crystal_essence`) y `objective.batches` (opcional; por defecto 1, máximo 1000 y 4 decimales). El presupuesto de energía debe cubrir 2 unidades por lote.
+- No se habilita aún un mercado NPC automático. El mercado existente permite órdenes y liquidación entre Guilds mediante las RPC existentes; sigue siendo economía virtual cerrada.
+
 ## Estado de implementación
 Implementación inicial de health, creación/consulta de Guild, inventario, excavación y mercado. Los endpoints requieren aplicar las migraciones y validar la base de datos antes de considerarse operativos.
 
