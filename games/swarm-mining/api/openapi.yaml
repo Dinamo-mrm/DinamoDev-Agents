@@ -78,9 +78,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [guildId, toolCode]
+              required: [guildId, nodeId, toolCode]
               properties:
                 guildId:
+                  type: string
+                  format: uuid
+                nodeId:
                   type: string
                   format: uuid
                 toolCode:
