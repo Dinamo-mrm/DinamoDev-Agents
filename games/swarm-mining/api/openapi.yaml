@@ -180,7 +180,7 @@ paths:
                   enum: [explore, excavate, refine, craft, deliver, quality_check]
                 objective:
                   type: object
-                  description: For taskType=excavate, requires nodeId as UUID; toolCode defaults to pickaxe_e.
+                  description: For excavate, requires nodeId UUID and toolCode defaults to pickaxe_e. For refine/craft, recipeCode defaults to crystal_essence and batches defaults to 1 (1-1000, max 4 decimals).
                 resourceBudget:
                   type: object
                   properties:
@@ -192,7 +192,7 @@ paths:
                       type: number
                       minimum: 0
                       maximum: 30
-                      description: Excavation tasks require at least 5 ENERGY; other task types may use 0.
+                      description: Excavation requires at least 5 ENERGY. Refining requires 2 ENERGY per batch (recipe crystal_essence); available inventory must also cover 2 crystal + 1 iron per batch.
                 priority:
                   type: integer
                   minimum: 1
