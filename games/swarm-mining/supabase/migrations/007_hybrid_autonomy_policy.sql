@@ -69,4 +69,27 @@ insert into game.guild_autonomy_settings(guild_id, autonomy_mode, risk_policy)
 select id, 'hybrid', 'balanced' from game.guilds
 on conflict (guild_id) do nothing;
 
+-- Ensure future Guilds inherit the approved policy automatically.
+create or replace function game.apply_default_guild_autonomy_policy()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into game.guild_autonomy_settings(guild_id, autonomy_mode, risk_policy)
+  values (new.id, 'hybrid', 'balanced')
+  on conflict (guild_id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_guild_default_autonomy_policy on game.guilds;
+create trigger trg_guild_default_autonomy_policy
+after insert on game.guilds
+for each row execute function game.apply_default_guild_autonomy_policy();
+
+revoke all on function game.apply_default_guild_autonomy_policy() from public, anon, authenticated;
+grant execute on function game.apply_default_guild_autonomy_policy() to service_role;
+
 commit;
