@@ -77,6 +77,31 @@ paths:
                         discovered_at:
                           type: string
                           format: date-time
+  /v1/inventory:
+    get:
+      summary: List inventory for an owned Guild
+      parameters:
+        - name: guildId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Inventory items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/InventoryItem"
+        "404":
+          description: Guild not found
   /v1/mining/excavate:
     post:
       summary: Request a mining action
