@@ -49,6 +49,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 8. `008_worker_leases.sql`
 9. `009_agent_excavation_execution.sql`
 10. `010_task_budget_release.sql`
+11. `011_agent_exploration.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -74,7 +75,8 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - La API permite crear, listar, pausar, reanudar y cancelar tareas autorizadas. La RPC `claim_next_agent_task` reserva una tarea de forma atómica y asigna un agente disponible por rol; `finish_agent_task` registra su resultado y libera al agente.
 - La migración 008 añade leases de 60 segundos, heartbeats cada 20 segundos, fencing por `worker_id` y recuperación de tareas vencidas. Los intentos están limitados a 3; al agotarlos, la tarea pasa a `failed` y el agente se libera. También expira tareas en cola fuera de la ventana offline configurada.
 - Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica, heartbeat y finalización protegida por el lease. Ejecutar con `npm run worker`.
-- La excavación ya dispone de un flujo real para tareas `excavate`: el worker invoca `execute_agent_excavation`, que valida el lease, el nodo y un presupuesto mínimo de 5 ENERGY, y delega en `excavate_node`. La extracción, el consumo de energía y el ledger se realizan en la transacción SQL existente; la clave idempotente deriva del ID de tarea para evitar duplicados tras reintentos.
-- **Los demás handlers continúan en simulación:** exploración, refinado, fabricación, entrega y QA no modifican inventario, GOLD ni ENERGY. No hay operaciones MetaMask, blockchain ni pagos reales.
+- La excavación dispone de un flujo real para tareas `excavate`: `execute_agent_excavation` valida lease, nodo y presupuesto mínimo de 5 ENERGY, y delega en `excavate_node` con clave idempotente derivada del ID de tarea.
+- La exploración dispone de un flujo real para tareas `explore`: `execute_agent_exploration` valida el lease y registra descubrimientos por Guild en `guild_discoveries`. El objetivo acepta `mapCode`, `centerX`, `centerY` y `radius` (1–10); por defecto explora `island_e_01` alrededor de la celda (7,7) con radio 5. Los descubrimientos previos no se duplican.
+- **Refinado, fabricación, entrega y QA continúan en simulación.** No hay operaciones MetaMask, blockchain ni pagos reales.
 - La migración 010 libera las reservas GOLD/ENERGY de tareas `failed` o `cancelled` si aún no hubo una mutación de juego. Una extracción ya confirmada marca el presupuesto como consumido y no se reembolsa aunque el worker pierda el lease antes de finalizar la tarea.
 - Pendiente: validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
