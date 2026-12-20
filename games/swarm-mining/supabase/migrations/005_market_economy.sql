@@ -103,6 +103,7 @@ as $$
 declare
   v_stock numeric(30,8);
   v_order game.market_orders%rowtype;
+  v_existing game.ledger_entries%rowtype;
 begin
   if p_idempotency_key is null or length(p_idempotency_key) < 16 or length(p_idempotency_key) > 128
      or p_quantity is null or p_quantity <= 0 or p_unit_price is null or p_unit_price <= 0 then
@@ -111,6 +112,19 @@ begin
   if not exists (select 1 from game.guilds g where g.id = p_guild_id and g.owner_id = p_user_id) then
     raise exception using errcode = 'P0001', message = 'guild_not_owned';
   end if;
+
+  select * into v_existing from game.ledger_entries
+    where idempotency_key = 'order-escrow:' || p_idempotency_key;
+  if found then
+    if v_existing.guild_id <> p_guild_id or v_existing.event_type <> 'market_escrow' then
+      raise exception using errcode = 'P0001', message = 'idempotency_key_conflict';
+    end if;
+    select * into v_order from game.market_orders where id = v_existing.reference_id;
+    return jsonb_build_object('replayed', true, 'orderId', v_order.id,
+      'status', v_order.status, 'resourceCode', v_order.resource_code,
+      'quantity', v_order.quantity, 'unitPrice', v_order.unit_price);
+  end if;
+
   if not exists (select 1 from game.resource_catalog r where r.code = p_resource_code and r.tradable and r.resource_type <> 'currency') then
     raise exception using errcode = 'P0001', message = 'resource_not_tradable';
   end if;
@@ -136,7 +150,7 @@ begin
       'order-escrow:' || p_idempotency_key,
       jsonb_build_object('side', 'sell', 'quantity', p_quantity));
 
-  return jsonb_build_object('orderId', v_order.id, 'status', v_order.status,
+  return jsonb_build_object('replayed', false, 'orderId', v_order.id, 'status', v_order.status,
     'resourceCode', v_order.resource_code, 'quantity', v_order.quantity,
     'unitPrice', v_order.unit_price);
 end;
