@@ -46,16 +46,17 @@ begin
      and t.result->>'failureReason'='worker_lease_expired_max_attempts'
      and a.status='working';
 
+  update game.agent_units a
+     set status='idle'
+    from game.agent_tasks t
+   where t.agent_unit_id=a.id and t.status='running'
+     and t.lease_expires_at < now() and t.attempts < t.max_attempts
+     and a.status='working';
+
   update game.agent_tasks
      set status='queued', agent_unit_id=null, worker_id=null,
          heartbeat_at=null, lease_expires_at=null
    where status='running' and lease_expires_at < now() and attempts < max_attempts;
-
-  update game.agent_units a
-     set status='idle'
-    from game.agent_tasks t
-   where t.agent_unit_id=a.id and t.status='queued'
-     and a.status='working';
 
   select t.* into v_task
     from game.agent_tasks t
@@ -155,6 +156,44 @@ begin
 end;
 $fn$;
 
+
+create or replace function game.set_agent_task_status(p_user_id uuid,p_guild_id uuid,p_task_id uuid,p_status text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+declare v_task game.agent_tasks%rowtype;
+begin
+  if p_status not in ('queued','paused','cancelled') then
+    raise exception using errcode='22023',message='invalid_player_task_status';
+  end if;
+  if not exists(select 1 from game.guilds where id=p_guild_id and owner_id=p_user_id) then
+    raise exception using errcode='P0001',message='guild_not_owned';
+  end if;
+
+  update game.agent_tasks
+     set status=p_status,
+         finished_at=case when p_status='cancelled' then now() else null end,
+         agent_unit_id=case when p_status='queued' then null else agent_unit_id end,
+         worker_id=null, heartbeat_at=null, lease_expires_at=null
+   where id=p_task_id and guild_id=p_guild_id
+     and status in ('queued','running','paused')
+  returning * into v_task;
+  if not found then
+    raise exception using errcode='P0001',message='task_not_available';
+  end if;
+
+  if v_task.agent_unit_id is not null and p_status in ('paused','cancelled') then
+    update game.agent_units set status='idle'
+     where id=v_task.agent_unit_id and status='working';
+  end if;
+  return to_jsonb(v_task);
+end;
+$fn$;
+
+revoke all on function game.set_agent_task_status(uuid,uuid,uuid,text) from public,anon,authenticated;
+grant execute on function game.set_agent_task_status(uuid,uuid,uuid,text) to service_role;
 revoke all on function game.claim_next_agent_task(text) from public,anon,authenticated;
 revoke all on function game.heartbeat_agent_task(uuid,text) from public,anon,authenticated;
 revoke all on function game.finish_agent_task(uuid,text,boolean,jsonb) from public,anon,authenticated;
