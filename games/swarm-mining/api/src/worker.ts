@@ -32,8 +32,14 @@ async function executeTask(task: ClaimedTask) {
   // Excavation is the only live gameplay handler and runs through a fenced,
   // idempotent SQL RPC. Every other handler remains simulation-only.
   switch (task.task_type) {
-    case "explore":
-      return { mode: "simulation", action: "exploration_report", discovered: [], note: "Exploration handler scaffold; map-node integration pending." };
+    case "explore": {
+      const { data, error } = await db.schema("game").rpc("execute_agent_exploration", {
+        p_task_id: task.id,
+        p_worker_id: env.WORKER_ID
+      });
+      if (error) throw error;
+      return data as Record<string, unknown>;
+    }
     case "excavate": {
       const { data, error } = await db.schema("game").rpc("execute_agent_excavation", {
         p_task_id: task.id,
