@@ -46,6 +46,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 5. `005_market_economy.sql`
 6. `006_excavation_energy_balance.sql`
 7. `007_hybrid_autonomy_policy.sql`
+8. `008_worker_leases.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -69,6 +70,7 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - Límites iniciales: 3 tareas concurrentes, 10 GOLD por tarea, 20 GOLD/día, 30 ENERGY/día y 8 horas offline por ventana.
 - Las órdenes de mercado autónomas y acciones externas permanecen deshabilitadas.
 - La API permite crear, listar, pausar, reanudar y cancelar tareas autorizadas. La RPC `claim_next_agent_task` reserva una tarea de forma atómica y asigna un agente disponible por rol; `finish_agent_task` registra su resultado y libera al agente.
-- Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica y finalización de tareas. Ejecutar con `npm run worker`.
-- **El worker actual es un scaffold de simulación:** registra informes de exploración/excavación/producción/entrega sin modificar inventario, GOLD, ENERGY, wallet ni blockchain. No debe confundirse con la ejecución real de misiones.
-- Pendiente: conectar cada handler con RPC transaccionales de juego, añadir leases/heartbeat y recuperación de tareas huérfanas, validar concurrencia y desplegar el worker como servicio persistente.
+- La migración 008 añade leases de 60 segundos, heartbeats cada 20 segundos, fencing por `worker_id` y recuperación de tareas vencidas. Los intentos están limitados a 3; al agotarlos, la tarea pasa a `failed` y el agente se libera.
+- Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica, heartbeat y finalización protegida por el lease. Ejecutar con `npm run worker`.
+- **El worker actual sigue siendo un scaffold de simulación:** registra informes de exploración/excavación/producción/entrega sin modificar inventario, GOLD, ENERGY, wallet ni blockchain. No debe confundirse con la ejecución real de misiones.
+- Pendiente: conectar cada handler con RPC transaccionales de juego, resolver el presupuesto reservado al cancelar/fallar, validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
