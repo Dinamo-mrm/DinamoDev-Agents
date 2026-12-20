@@ -32,6 +32,14 @@ begin
     raise exception using errcode='22023', message='invalid_worker_id';
   end if;
 
+  -- Expire queued tasks outside the Guild's offline window so they cannot occupy capacity forever.
+  update game.agent_tasks t
+     set status='failed', finished_at=now(),
+         result=coalesce(t.result,'{}'::jsonb) || jsonb_build_object('failureReason','task_expired_offline_window')
+    from game.guild_autonomy_settings s
+   where s.guild_id=t.guild_id and t.status='queued'
+     and t.created_at < now() - make_interval(hours => s.max_offline_hours);
+
   -- Recover expired work. Exhausted tasks fail closed; retryable tasks return to queue.
   update game.agent_tasks
      set status='failed', finished_at=now(), worker_id=null,
