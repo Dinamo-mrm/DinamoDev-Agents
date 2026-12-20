@@ -163,13 +163,22 @@ language plpgsql
 security definer
 set search_path = ''
 as $fn$
-declare v_task game.agent_tasks%rowtype;
+declare v_task game.agent_tasks%rowtype; v_previous_agent_id uuid;
 begin
   if p_status not in ('queued','paused','cancelled') then
     raise exception using errcode='22023',message='invalid_player_task_status';
   end if;
   if not exists(select 1 from game.guilds where id=p_guild_id and owner_id=p_user_id) then
     raise exception using errcode='P0001',message='guild_not_owned';
+  end if;
+
+  select agent_unit_id into v_previous_agent_id
+    from game.agent_tasks
+   where id=p_task_id and guild_id=p_guild_id
+     and status in ('queued','running','paused')
+   for update;
+  if not found then
+    raise exception using errcode='P0001',message='task_not_available';
   end if;
 
   update game.agent_tasks
@@ -184,9 +193,9 @@ begin
     raise exception using errcode='P0001',message='task_not_available';
   end if;
 
-  if v_task.agent_unit_id is not null and p_status in ('paused','cancelled') then
+  if v_previous_agent_id is not null and p_status in ('queued','paused','cancelled') then
     update game.agent_units set status='idle'
-     where id=v_task.agent_unit_id and status='working';
+     where id=v_previous_agent_id and status='working';
   end if;
   return to_jsonb(v_task);
 end;
