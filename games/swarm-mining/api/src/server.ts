@@ -173,6 +173,23 @@ app.post("/v1/market/orders", { preHandler: requirePlayer }, async (request: any
   return reply.code(201).send(data);
 });
 
+app.post("/v1/market/orders/:orderId/accept-npc", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const orderId = z.string().uuid().safeParse(request.params.orderId);
+  const parsed = acceptOrderSchema.safeParse(request.body);
+  const key = getIdempotencyKey(request);
+  if (!orderId.success || !parsed.success) return reply.code(400).send({ error: "invalid_payload" });
+  if (!key) return reply.code(400).send({ error: "idempotency_key_required" });
+  const { data, error } = await db.schema("game").rpc("accept_npc_sell_order", {
+    p_user_id: request.player.id, p_guild_id: parsed.data.guildId,
+    p_order_id: orderId.data, p_idempotency_key: key
+  });
+  if (error) {
+    request.log.warn({ err: error }, "NPC market settlement rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "npc_market_settlement_failed", message: error.message });
+  }
+  return reply.code(200).send(data);
+});
+
 app.post("/v1/market/orders/:orderId/accept", { preHandler: requirePlayer }, async (request: any, reply) => {
   const orderId = z.string().uuid().safeParse(request.params.orderId);
   const parsed = acceptOrderSchema.safeParse(request.body);
