@@ -29,8 +29,8 @@ process.on("SIGINT", () => { stopping = true; });
 process.on("SIGTERM", () => { stopping = true; });
 
 async function executeTask(task: ClaimedTask) {
-  // Excavation is the only live gameplay handler and runs through a fenced,
-  // idempotent SQL RPC. Every other handler remains simulation-only.
+  // Exploration, excavation and refining use lease-fenced SQL RPCs.
+  // Delivery and quality checks remain simulation-only until their RPCs exist.
   switch (task.task_type) {
     case "explore": {
       const { data, error } = await db.schema("game").rpc("execute_agent_exploration", {
