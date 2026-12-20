@@ -67,16 +67,10 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/InventoryItem"
-  /v1/mining/nodes/{nodeId}/excavate:
+  /v1/mining/excavate:
     post:
       summary: Request a mining action
       parameters:
-        - name: nodeId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
@@ -84,9 +78,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [guildId, toolCode]
+              required: [guildId, nodeId, toolCode]
               properties:
                 guildId:
+                  type: string
+                  format: uuid
+                nodeId:
                   type: string
                   format: uuid
                 toolCode:
@@ -97,6 +94,11 @@ paths:
         "409":
           description: Node depleted or request already processed
   /v1/market/orders:
+    get:
+      summary: List open sell orders
+      responses:
+        "200":
+          description: Open sell orders
     post:
       summary: Create a buy or sell order
       parameters:
@@ -116,7 +118,7 @@ paths:
                   type: string
                 side:
                   type: string
-                  enum: [buy, sell]
+                  enum: [sell]
                 quantity:
                   type: number
                   exclusiveMinimum: 0

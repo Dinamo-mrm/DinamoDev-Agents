@@ -130,6 +130,65 @@ app.post("/v1/mining/excavate", { preHandler: requirePlayer }, async (request: a
   return reply.code(200).send(data);
 });
 
+
+const sellOrderSchema = z.object({
+  guildId: z.string().uuid(),
+  resourceCode: z.string().trim().min(1).max(40),
+  quantity: z.number().positive().max(1000000),
+  unitPrice: z.number().positive().max(1000000)
+});
+const acceptOrderSchema = z.object({ guildId: z.string().uuid() });
+function getIdempotencyKey(request: any): string | null {
+  const key = request.headers["idempotency-key"];
+  return typeof key === "string" && key.length >= 16 && key.length <= 128 ? key : null;
+}
+
+app.get("/v1/market/orders", { preHandler: requirePlayer }, async (_request, reply) => {
+  const { data, error } = await db.schema("game").from("market_orders")
+    .select("id,guild_id,resource_code,side,quantity,unit_price,status,created_at,expires_at")
+    .eq("side", "sell").eq("status", "open")
+    .order("created_at", { ascending: true }).limit(100);
+  if (error) {
+    reply.code(500);
+    return { error: "market_lookup_failed" };
+  }
+  return { orders: data };
+});
+
+app.post("/v1/market/orders", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const parsed = sellOrderSchema.safeParse(request.body);
+  const key = getIdempotencyKey(request);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_payload", details: parsed.error.flatten() });
+  if (!key) return reply.code(400).send({ error: "idempotency_key_required" });
+  const { data, error } = await db.schema("game").rpc("create_sell_order", {
+    p_user_id: request.player.id, p_guild_id: parsed.data.guildId,
+    p_resource_code: parsed.data.resourceCode, p_quantity: parsed.data.quantity,
+    p_unit_price: parsed.data.unitPrice, p_idempotency_key: key
+  });
+  if (error) {
+    request.log.warn({ err: error }, "market order rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "market_order_failed" });
+  }
+  return reply.code(201).send(data);
+});
+
+app.post("/v1/market/orders/:orderId/accept", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const orderId = z.string().uuid().safeParse(request.params.orderId);
+  const parsed = acceptOrderSchema.safeParse(request.body);
+  const key = getIdempotencyKey(request);
+  if (!orderId.success || !parsed.success) return reply.code(400).send({ error: "invalid_payload" });
+  if (!key) return reply.code(400).send({ error: "idempotency_key_required" });
+  const { data, error } = await db.schema("game").rpc("accept_sell_order", {
+    p_user_id: request.player.id, p_buyer_guild_id: parsed.data.guildId,
+    p_order_id: orderId.data, p_idempotency_key: key
+  });
+  if (error) {
+    request.log.warn({ err: error }, "market settlement rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "market_settlement_failed" });
+  }
+  return reply.code(200).send(data);
+});
+
 app.setErrorHandler((error, request, reply) => {
   request.log.error({ err: error }, "unhandled request error");
   reply.code(500).send({ error: "internal_server_error" });
