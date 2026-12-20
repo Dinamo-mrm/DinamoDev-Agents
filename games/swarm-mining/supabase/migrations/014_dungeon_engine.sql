@@ -71,8 +71,11 @@ begin
  if array_length(p_agent_ids,1)<>(select count(distinct x) from unnest(p_agent_ids) x) then
    raise exception using errcode='22023',message='duplicate_party_agent';
  end if;
+ perform 1 from game.agent_units
+ where guild_id=p_guild_id and id=any(p_agent_ids) and status='idle'
+ for update;
  select count(*) into v_agent_count from game.agent_units
- where guild_id=p_guild_id and id=any(p_agent_ids) and status='idle' for update;
+ where guild_id=p_guild_id and id=any(p_agent_ids) and status='idle';
  if v_agent_count<>cardinality(p_agent_ids) then
    raise exception using errcode='P0001',message='party_agents_unavailable';
  end if;
