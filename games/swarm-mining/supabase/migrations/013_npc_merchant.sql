@@ -107,9 +107,7 @@ begin
  insert into game.ledger_entries(guild_id,event_type,resource_code,delta,reference_id,idempotency_key,metadata)
  values
  (p_guild_id,'npc_market_sale','gold',v_net,v_trade.id,'npc-sale-gold:'||v_trade.id::text,
-  jsonb_build_object('npc',v_treasury.treasury_code,'gross',v_gross,'fee',v_fee)),
- (p_guild_id,'npc_market_fee','gold',-v_fee,v_trade.id,'npc-sale-fee:'||v_trade.id::text,
-  jsonb_build_object('feeRate',0.02,'npc',v_treasury.treasury_code));
+  jsonb_build_object('npc',v_treasury.treasury_code,'gross',v_gross,'fee',v_fee));
  insert into game.economy_ledger_entries(event_type,resource_code,delta,reference_id,idempotency_key,metadata)
  values('npc_market_fee','gold',v_fee,v_trade.id,'npc-fee:'||v_trade.id::text,
  jsonb_build_object('treasury',v_treasury.treasury_code,'feeRate',0.02));
