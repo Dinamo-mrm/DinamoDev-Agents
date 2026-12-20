@@ -21,6 +21,21 @@ create table if not exists game.market_trades (
 create index if not exists idx_game_trades_seller on game.market_trades(seller_guild_id, settled_at desc);
 create index if not exists idx_game_trades_buyer on game.market_trades(buyer_guild_id, settled_at desc);
 
+create table if not exists game.economy_ledger_entries (
+  id uuid primary key default gen_random_uuid(),
+  event_type text not null,
+  resource_code text not null references game.resource_catalog(code) on delete restrict,
+  delta numeric(30,8) not null check (delta <> 0),
+  reference_id uuid,
+  idempotency_key text not null unique,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table game.economy_ledger_entries enable row level security;
+revoke all on game.economy_ledger_entries from public, anon, authenticated;
+grant select, insert on game.economy_ledger_entries to service_role;
+
 alter table game.market_trades enable row level security;
 create policy "guild participants read own trades"
   on game.market_trades for select to authenticated
@@ -236,8 +251,11 @@ begin
   values
     (p_buyer_guild_id, 'market_purchase', 'gold', -v_gross, v_trade.id, 'trade-buyer-gold:' || v_trade.id::text, '{}'::jsonb),
     (v_order.guild_id, 'market_sale', 'gold', v_net, v_trade.id, 'trade-seller-gold:' || v_trade.id::text, '{}'::jsonb),
-    (v_order.guild_id, 'market_fee', 'gold', -v_fee, v_trade.id, 'trade-fee:' || v_trade.id::text, jsonb_build_object('feeRate', 0.02)),
     (p_buyer_guild_id, 'market_purchase', v_order.resource_code, v_order.quantity, v_trade.id, 'trade-buyer-resource:' || v_trade.id::text, '{}'::jsonb);
+
+  insert into game.economy_ledger_entries(event_type, resource_code, delta, reference_id, idempotency_key, metadata)
+  values ('market_fee', 'gold', v_fee, v_trade.id, 'trade-fee:' || v_trade.id::text,
+    jsonb_build_object('feeRate', 0.02, 'sellerGuildId', v_order.guild_id));
 
   return jsonb_build_object('replayed', false, 'tradeId', v_trade.id,
     'grossGold', v_gross, 'feeGold', v_fee, 'sellerNetGold', v_net,
