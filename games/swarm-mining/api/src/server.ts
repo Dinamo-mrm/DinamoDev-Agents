@@ -202,7 +202,7 @@ const createTaskSchema = z.object({
 });
 const taskStatusSchema = z.object({
   guildId: z.string().uuid(),
-  status: z.enum(["paused", "cancelled"])
+  status: z.enum(["queued", "paused", "cancelled"])
 });
 
 app.post("/v1/agent-tasks", { preHandler: requirePlayer }, async (request: any, reply) => {
