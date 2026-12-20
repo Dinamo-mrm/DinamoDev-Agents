@@ -128,10 +128,16 @@ $fn$;
 create or replace function game.set_agent_task_status(p_user_id uuid,p_guild_id uuid,p_task_id uuid,p_status text) returns jsonb language plpgsql security definer set search_path = '' as $fn$
 declare v_task game.agent_tasks%rowtype;
 begin
-  if p_status not in ('paused','cancelled') then raise exception using errcode='22023',message='invalid_player_task_status'; end if;
+  if p_status not in ('queued','paused','cancelled') then raise exception using errcode='22023',message='invalid_player_task_status'; end if;
   if not exists(select 1 from game.guilds where id=p_guild_id and owner_id=p_user_id) then raise exception using errcode='P0001',message='guild_not_owned'; end if;
   update game.agent_tasks set status=p_status,finished_at=case when p_status='cancelled' then now() else finished_at end where id=p_task_id and guild_id=p_guild_id and status in ('queued','running','paused') returning * into v_task;
   if not found then raise exception using errcode='P0001',message='task_not_available'; end if;
+  if p_status in ('paused','cancelled') and v_task.agent_unit_id is not null then
+    update game.agent_units set status='idle' where id=v_task.agent_unit_id and status='working';
+  end if;
+  if p_status='queued' then
+    update game.agent_tasks set agent_unit_id=null,finished_at=null where id=v_task.id returning * into v_task;
+  end if;
   return to_jsonb(v_task);
 end;
 $fn$;
