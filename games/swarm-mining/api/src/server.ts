@@ -189,6 +189,73 @@ app.post("/v1/market/orders/:orderId/accept", { preHandler: requirePlayer }, asy
   return reply.code(200).send(data);
 });
 
+
+const createTaskSchema = z.object({
+  guildId: z.string().uuid(),
+  taskType: z.enum(["explore", "excavate", "refine", "craft", "deliver", "quality_check"]),
+  objective: z.record(z.unknown()).default({}),
+  resourceBudget: z.object({
+    gold: z.number().min(0).max(10).default(0),
+    energy: z.number().min(0).max(30).default(0)
+  }).default({}),
+  priority: z.number().int().min(1).max(100).default(50)
+});
+const taskStatusSchema = z.object({
+  guildId: z.string().uuid(),
+  status: z.enum(["paused", "cancelled"])
+});
+
+app.post("/v1/agent-tasks", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const parsed = createTaskSchema.safeParse(request.body);
+  const key = getIdempotencyKey(request);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_payload", details: parsed.error.flatten() });
+  if (!key) return reply.code(400).send({ error: "idempotency_key_required" });
+  const { data, error } = await db.schema("game").rpc("create_agent_task", {
+    p_user_id: request.player.id,
+    p_guild_id: parsed.data.guildId,
+    p_task_type: parsed.data.taskType,
+    p_objective: parsed.data.objective,
+    p_resource_budget: parsed.data.resourceBudget,
+    p_priority: parsed.data.priority,
+    p_idempotency_key: key
+  });
+  if (error) {
+    request.log.warn({ err: error }, "agent task creation rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "agent_task_creation_failed", message: error.message });
+  }
+  return reply.code(data?.replayed ? 200 : 201).send(data);
+});
+
+app.get("/v1/agent-tasks", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const guildId = z.string().uuid().safeParse(request.query.guildId);
+  if (!guildId.success) return reply.code(400).send({ error: "invalid_guild_id" });
+  const { data: guild } = await db.schema("game").from("guilds").select("id")
+    .eq("id", guildId.data).eq("owner_id", request.player.id).maybeSingle();
+  if (!guild) return reply.code(404).send({ error: "guild_not_found" });
+  const { data, error } = await db.schema("game").from("agent_tasks")
+    .select("id,agent_unit_id,task_type,status,priority,objective,resource_budget,result,started_at,finished_at,created_at")
+    .eq("guild_id", guildId.data).order("created_at", { ascending: false }).limit(100);
+  if (error) return reply.code(500).send({ error: "agent_task_lookup_failed" });
+  return { tasks: data };
+});
+
+app.post("/v1/agent-tasks/:taskId/control", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const taskId = z.string().uuid().safeParse(request.params.taskId);
+  const parsed = taskStatusSchema.safeParse(request.body);
+  if (!taskId.success || !parsed.success) return reply.code(400).send({ error: "invalid_payload" });
+  const { data, error } = await db.schema("game").rpc("set_agent_task_status", {
+    p_user_id: request.player.id,
+    p_guild_id: parsed.data.guildId,
+    p_task_id: taskId.data,
+    p_status: parsed.data.status
+  });
+  if (error) {
+    request.log.warn({ err: error }, "agent task control rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "agent_task_control_failed", message: error.message });
+  }
+  return { task: data };
+});
+
 app.setErrorHandler((error, request, reply) => {
   request.log.error({ err: error }, "unhandled request error");
   reply.code(500).send({ error: "internal_server_error" });
