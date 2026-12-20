@@ -201,6 +201,20 @@ const createTaskSchema = z.object({
   }).default({}),
   priority: z.number().int().min(1).max(100).default(50)
 }).superRefine((task, ctx) => {
+  if (task.taskType === "refine" || task.taskType === "craft") {
+    const recipeCode = task.objective.recipeCode;
+    const batches = task.objective.batches;
+    if (recipeCode !== undefined && (typeof recipeCode !== "string" || !/^[a-z0-9_]{3,40}$/.test(recipeCode))) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["objective", "recipeCode"], message: "invalid_recipe_code" });
+    }
+    if (batches !== undefined && (typeof batches !== "number" || !Number.isFinite(batches) || batches <= 0 || batches > 1000 || Math.round(batches * 10000) !== batches * 10000)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["objective", "batches"], message: "batches_must_be_between_0_and_1000_with_max_4_decimals" });
+    }
+    if (task.resourceBudget.energy < 2 * (typeof batches === "number" ? batches : 1)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["resourceBudget", "energy"], message: "refine_energy_budget_insufficient" });
+    }
+    return;
+  }
   if (task.taskType !== "excavate") return;
   if (task.resourceBudget.energy < 5) {
     ctx.addIssue({
