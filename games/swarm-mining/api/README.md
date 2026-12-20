@@ -48,6 +48,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 7. `007_hybrid_autonomy_policy.sql`
 8. `008_worker_leases.sql`
 9. `009_agent_excavation_execution.sql`
+10. `010_task_budget_release.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -71,8 +72,9 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - Límites iniciales: 3 tareas concurrentes, 10 GOLD por tarea, 20 GOLD/día, 30 ENERGY/día y 8 horas offline por ventana.
 - Las órdenes de mercado autónomas y acciones externas permanecen deshabilitadas.
 - La API permite crear, listar, pausar, reanudar y cancelar tareas autorizadas. La RPC `claim_next_agent_task` reserva una tarea de forma atómica y asigna un agente disponible por rol; `finish_agent_task` registra su resultado y libera al agente.
-- La migración 008 añade leases de 60 segundos, heartbeats cada 20 segundos, fencing por `worker_id` y recuperación de tareas vencidas. Los intentos están limitados a 3; al agotarlos, la tarea pasa a `failed` y el agente se libera.
+- La migración 008 añade leases de 60 segundos, heartbeats cada 20 segundos, fencing por `worker_id` y recuperación de tareas vencidas. Los intentos están limitados a 3; al agotarlos, la tarea pasa a `failed` y el agente se libera. También expira tareas en cola fuera de la ventana offline configurada.
 - Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica, heartbeat y finalización protegida por el lease. Ejecutar con `npm run worker`.
 - La excavación ya dispone de un flujo real para tareas `excavate`: el worker invoca `execute_agent_excavation`, que valida el lease, el nodo y un presupuesto mínimo de 5 ENERGY, y delega en `excavate_node`. La extracción, el consumo de energía y el ledger se realizan en la transacción SQL existente; la clave idempotente deriva del ID de tarea para evitar duplicados tras reintentos.
 - **Los demás handlers continúan en simulación:** exploración, refinado, fabricación, entrega y QA no modifican inventario, GOLD ni ENERGY. No hay operaciones MetaMask, blockchain ni pagos reales.
-- Pendiente: resolver el presupuesto reservado al cancelar/fallar, validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
+- La migración 010 libera automáticamente las reservas GOLD/ENERGY cuando una tarea termina en `failed` o `cancelled`; las tareas completadas conservan el consumo reservado como gasto de la operación.
+- Pendiente: validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
