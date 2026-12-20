@@ -49,8 +49,14 @@ async function executeTask(task: ClaimedTask) {
       return data as Record<string, unknown>;
     }
     case "refine":
-    case "craft":
-      return { mode: "simulation", action: "production_report", produced: [], note: "Recipe and inventory transaction integration pending." };
+    case "craft": {
+      const { data, error } = await db.schema("game").rpc("execute_agent_refine", {
+        p_task_id: task.id,
+        p_worker_id: env.WORKER_ID
+      });
+      if (error) throw error;
+      return data as Record<string, unknown>;
+    }
     case "deliver":
       return { mode: "simulation", action: "delivery_report", delivered: false, note: "NPC/market delivery integration pending." };
     case "quality_check":
