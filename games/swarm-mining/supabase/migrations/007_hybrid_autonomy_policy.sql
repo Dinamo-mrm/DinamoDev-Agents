@@ -98,7 +98,7 @@ create or replace function game.claim_next_agent_task(p_worker_id text) returns 
 declare v_task game.agent_tasks%rowtype; v_policy game.guild_autonomy_settings%rowtype; v_active integer;
 begin
   if p_worker_id is null or length(trim(p_worker_id)) < 3 or length(p_worker_id) > 100 then raise exception using errcode='22023', message='invalid_worker_id'; end if;
-  select t.* into v_task from game.agent_tasks t join game.guild_autonomy_settings s on s.guild_id=t.guild_id where t.status='queued' and s.autonomy_mode='hybrid' order by t.priority desc,t.created_at for update of t skip locked limit 1;
+  select t.* into v_task from game.agent_tasks t join game.guild_autonomy_settings s on s.guild_id=t.guild_id where t.status='queued' and s.autonomy_mode='hybrid' order by t.priority desc,t.created_at limit 1 for update of t skip locked;
   if not found then return jsonb_build_object('claimed',false); end if;
   select * into v_policy from game.guild_autonomy_settings where guild_id=v_task.guild_id for update;
   select count(*) into v_active from game.agent_tasks where guild_id=v_task.guild_id and status='running';
