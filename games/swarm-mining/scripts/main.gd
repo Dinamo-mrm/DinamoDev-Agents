@@ -15,6 +15,7 @@ var mine_stock := 12
 var hud: Label
 var hint: Label
 var mine_grid := Vector2(8, 3)
+var market_grid := Vector2(4, 5)
 
 func _ready() -> void:
     player_screen = grid_to_screen(player_grid)
@@ -67,8 +68,13 @@ func _process(delta: float) -> void:
         player_screen = grid_to_screen(player_grid)
         queue_redraw()
 
-    if Input.is_key_pressed(KEY_E):
-        _try_mine()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_E:
+            _try_mine()
+        elif event.keycode == KEY_F:
+            _sell_ore()
 
 func _try_mine() -> void:
     if player_grid.distance_to(mine_grid) > 1.8:
@@ -80,6 +86,20 @@ func _try_mine() -> void:
         ore += 1
         message = "¡Mineral extraído! Stock restante: %d" % mine_stock
     hud.text = "Mineral: %d   Oro: %d   Mina: %d" % [ore, gold, mine_stock]
+    hint.text = message
+    queue_redraw()
+
+func _sell_ore() -> void:
+    if player_grid.distance_to(market_grid) > 1.8:
+        message = "Acércate al puesto del mercado y pulsa F para vender."
+    elif ore <= 0:
+        message = "No tienes mineral para vender."
+    else:
+        var sold := mini(5, ore)
+        ore -= sold
+        gold += sold * 3
+        message = "Venta completada: %d mineral por %d oro demo." % [sold, sold * 3]
+    hud.text = "Mineral: %d   Oro demo: %d   Mina: %d" % [ore, gold, mine_stock]
     hint.text = message
     queue_redraw()
 
@@ -108,6 +128,12 @@ func _draw() -> void:
     draw_circle(mine + Vector2(0, -8), 17, Color(0.12, 0.68, 0.86))
     draw_circle(mine + Vector2(-8, -12), 6, Color(0.68, 0.93, 1.0))
     draw_string(ThemeDB.fallback_font, mine + Vector2(-34, -32), "ORE VEIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.75, 0.94, 1.0))
+
+    # Internal market stall.
+    var market := grid_to_screen(market_grid)
+    draw_rect(Rect2(market + Vector2(-22, -24), Vector2(44, 28)), Color(0.48, 0.28, 0.16))
+    draw_rect(Rect2(market + Vector2(-27, -30), Vector2(54, 8)), Color(0.78, 0.61, 0.32))
+    draw_string(ThemeDB.fallback_font, market + Vector2(-30, -38), "MARKET [F]", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.88, 0.63))
 
     # Player.
     draw_colored_polygon(PackedVector2Array([
