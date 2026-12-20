@@ -1,0 +1,9 @@
+[
+  {"id":"hermes","name":"Hermes","role":"guild_master","department":"direction","rank":"S","skills":["orchestration","planning","approvals"],"mode":"simulated"},
+  {"id":"scout","name":"Scout","role":"explorer","department":"marketing","rank":"E","skills":["research","discovery","mapping"],"mode":"simulated"},
+  {"id":"miner","name":"Miner","role":"gatherer","department":"infrastructure","rank":"E","skills":["mining","resource_logistics"],"mode":"simulated"},
+  {"id":"alchemist","name":"Alchemist","role":"refiner","department":"ai","rank":"E","skills":["data_processing","crafting","automation"],"mode":"simulated"},
+  {"id":"guardian","name":"Guardian","role":"security","department":"cybersecurity","rank":"E","skills":["security_review","policy","monitoring"],"mode":"simulated"},
+  {"id":"merchant","name":"Merchant","role":"trader","department":"customer_support","rank":"E","skills":["pricing","marketplace","contracts"],"mode":"simulated"},
+  {"id":"qa","name":"QA","role":"quality_assurance","department":"training","rank":"E","skills":["testing","validation","recovery"],"mode":"simulated"}
+]
