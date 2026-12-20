@@ -10,6 +10,7 @@ on:
     branches: [master, feature/swarm-mining-economy-m1]
     paths:
       - "games/swarm-mining/api/**"
+      - "games/swarm-mining/supabase/migrations/**"
       - ".github/workflows/swarm-mining-api.yml"
 
 permissions:
