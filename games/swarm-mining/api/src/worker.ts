@@ -30,7 +30,6 @@ process.on("SIGTERM", () => { stopping = true; });
 async function executeTask(task: ClaimedTask) {
   // M1 execution is deliberately simulation-only: no inventory, GOLD, ENERGY,
   // wallet, external API or blockchain mutation is performed by this worker.
-  const startedAt = new Date().toISOString();
   switch (task.task_type) {
     case "explore":
       return { mode: "simulation", action: "exploration_report", discovered: [], note: "Exploration handler scaffold; map-node integration pending." };
@@ -44,7 +43,17 @@ async function executeTask(task: ClaimedTask) {
     case "quality_check":
       return { mode: "simulation", action: "quality_report", passed: true, checks: ["task_payload"], note: "Full ledger and inventory assertions pending." };
   }
-  return { mode: "simulation", note: "Unsupported task type." , startedAt };
+  return { mode: "simulation", note: "Unsupported task type." };
+}
+
+async function finalize(taskId: string, executionId: string, success: boolean, result: Record<string, unknown>) {
+  const { error } = await db.schema("game").rpc("finish_agent_task", {
+    p_task_id: taskId,
+    p_worker_id: env.WORKER_ID,
+    p_success: success,
+    p_result: { ...result, executionId, completedAt: new Date().toISOString() }
+  });
+  if (error) throw error;
 }
 
 async function main() {
@@ -63,24 +72,36 @@ async function main() {
       const task = data.task as ClaimedTask;
       const executionId = randomUUID();
       console.info(JSON.stringify({ event: "task_claimed", taskId: task.id, taskType: task.task_type, agentId: task.agent_unit_id, executionId }));
+
+      let leaseLost = false;
+      const heartbeat = setInterval(async () => {
+        const { error: heartbeatError } = await db.schema("game").rpc("heartbeat_agent_task", {
+          p_task_id: task.id,
+          p_worker_id: env.WORKER_ID
+        });
+        if (heartbeatError) {
+          leaseLost = true;
+          console.error(JSON.stringify({ event: "task_heartbeat_failed", taskId: task.id, error: heartbeatError.message }));
+        }
+      }, 20000);
+
       try {
         const result = await executeTask(task);
-        const { error: finishError } = await db.schema("game").rpc("finish_agent_task", {
-          p_task_id: task.id,
-          p_success: true,
-          p_result: { ...result, executionId, completedAt: new Date().toISOString() }
-        });
-        if (finishError) throw finishError;
-        console.info(JSON.stringify({ event: "task_completed", taskId: task.id, executionId }));
+        if (leaseLost) throw new Error("worker_lease_lost");
+        await finalize(task.id, executionId, true, result);
+        console.info(JSON.stringify({ event: "task_completed", taskId: task.id, executionId, mode: "simulation" }));
       } catch (taskError) {
         const message = taskError instanceof Error ? taskError.message : "unknown_task_error";
-        const { error: finishError } = await db.schema("game").rpc("finish_agent_task", {
-          p_task_id: task.id,
-          p_success: false,
-          p_result: { executionId, error: message, failedAt: new Date().toISOString() }
-        });
-        if (finishError) console.error(JSON.stringify({ event: "task_finalize_failed", taskId: task.id, error: finishError.message }));
+        if (!leaseLost) {
+          try {
+            await finalize(task.id, executionId, false, { error: message, failedAt: new Date().toISOString() });
+          } catch (finishError) {
+            console.error(JSON.stringify({ event: "task_finalize_failed", taskId: task.id, error: finishError instanceof Error ? finishError.message : "unknown_finalize_error" }));
+          }
+        }
         console.error(JSON.stringify({ event: "task_failed", taskId: task.id, error: message }));
+      } finally {
+        clearInterval(heartbeat);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "unknown_worker_error";
