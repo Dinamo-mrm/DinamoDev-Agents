@@ -60,7 +60,7 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 
 ## Limitaciones conocidas
 - El listado del mercado es público para jugadores autenticados; las mutaciones verifican la propiedad de la Guild en RPC.
-- No hay compradores NPC automáticos, worker dispatcher continuo ni ejecución offline demostrada en esta entrega.
+- No hay compradores NPC automáticos; el worker existe, pero aún no está desplegado como servicio continuo ni se ha demostrado la ejecución offline.
 - La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
 - No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
 
