@@ -208,6 +208,61 @@ app.post("/v1/market/orders/:orderId/accept", { preHandler: requirePlayer }, asy
 });
 
 
+const startDungeonSchema = z.object({
+  guildId: z.string().uuid(),
+  dungeonCode: z.string().trim().regex(/^[a-z0-9_]{3,40}$/),
+  dungeonRank: z.enum(["E", "D", "C", "B", "A", "S"]),
+  agentIds: z.array(z.string().uuid()).min(1).max(4)
+});
+app.post("/v1/dungeons/expeditions", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const parsed = startDungeonSchema.safeParse(request.body);
+  const key = getIdempotencyKey(request);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_payload", details: parsed.error.flatten() });
+  if (!key) return reply.code(400).send({ error: "idempotency_key_required" });
+  const { data, error } = await db.schema("game").rpc("start_dungeon_expedition", {
+    p_user_id: request.player.id, p_guild_id: parsed.data.guildId,
+    p_dungeon_code: parsed.data.dungeonCode, p_dungeon_rank: parsed.data.dungeonRank,
+    p_agent_ids: parsed.data.agentIds, p_idempotency_key: key
+  });
+  if (error) {
+    request.log.warn({ err: error }, "dungeon expedition rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "dungeon_expedition_failed", message: error.message });
+  }
+  return reply.code(data?.replayed ? 200 : 201).send(data);
+});
+
+app.get("/v1/dungeons/expeditions", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const guildId = z.string().uuid().safeParse(request.query.guildId);
+  if (!guildId.success) return reply.code(400).send({ error: "invalid_guild_id" });
+  const { data: guild } = await db.schema("game").from("guilds").select("id")
+    .eq("id", guildId.data).eq("owner_id", request.player.id).maybeSingle();
+  if (!guild) return reply.code(404).send({ error: "guild_not_found" });
+  const { data, error } = await db.schema("game").from("dungeon_expeditions")
+    .select("id,dungeon_code,dungeon_rank,party_agent_ids,status,energy_cost,started_at,resolves_at,resolved_at,reward_resource_code,reward_quantity")
+    .eq("guild_id", guildId.data).order("created_at", { ascending: false }).limit(100);
+  if (error) return reply.code(500).send({ error: "dungeon_expedition_lookup_failed" });
+  return { expeditions: data };
+});
+
+app.post("/v1/dungeons/expeditions/:expeditionId/resolve", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const expeditionId = z.string().uuid().safeParse(request.params.expeditionId);
+  if (!expeditionId.success) return reply.code(400).send({ error: "invalid_expedition_id" });
+  const { data: expedition } = await db.schema("game").from("dungeon_expeditions")
+    .select("id,guild_id").eq("id", expeditionId.data).maybeSingle();
+  if (!expedition) return reply.code(404).send({ error: "expedition_not_found" });
+  const { data: guild } = await db.schema("game").from("guilds").select("id")
+    .eq("id", expedition.guild_id).eq("owner_id", request.player.id).maybeSingle();
+  if (!guild) return reply.code(404).send({ error: "expedition_not_found" });
+  const { data, error } = await db.schema("game").rpc("resolve_dungeon_expedition", {
+    p_expedition_id: expeditionId.data
+  });
+  if (error) {
+    request.log.warn({ err: error }, "dungeon resolution rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "dungeon_resolution_failed", message: error.message });
+  }
+  return reply.code(200).send(data);
+});
+
 const createTaskSchema = z.object({
   guildId: z.string().uuid(),
   taskType: z.enum(["explore", "excavate", "refine", "craft", "deliver", "quality_check"]),
