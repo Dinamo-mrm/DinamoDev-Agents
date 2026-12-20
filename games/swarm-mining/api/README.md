@@ -45,6 +45,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 4. `004_guild_onboarding_rpc.sql`
 5. `005_market_economy.sql`
 6. `006_excavation_energy_balance.sql`
+7. `007_hybrid_autonomy_policy.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -60,3 +61,11 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - No hay compradores NPC automáticos, tareas offline ni pagos reales en esta entrega.
 - La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
 - No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
+
+
+## Autonomía M1 aprobada
+- Modo: **híbrido**; riesgo: **equilibrado**.
+- La migración 007 crea la configuración por Guild y la cola durable de tareas.
+- Límites iniciales: 3 tareas concurrentes, 10 GOLD por tarea, 20 GOLD/día, 30 ENERGY/día y 8 horas offline por ventana.
+- Las órdenes de mercado autónomas y acciones externas permanecen deshabilitadas.
+- La cola aún no tiene dispatcher ni RPC de claim atómico; no anunciar ejecución offline hasta completar API, scheduler y pruebas de concurrencia.
