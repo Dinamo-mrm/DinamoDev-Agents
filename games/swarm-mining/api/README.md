@@ -69,4 +69,6 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - Límites iniciales: 3 tareas concurrentes, 10 GOLD por tarea, 20 GOLD/día, 30 ENERGY/día y 8 horas offline por ventana.
 - Las órdenes de mercado autónomas y acciones externas permanecen deshabilitadas.
 - La API permite crear, listar, pausar, reanudar y cancelar tareas autorizadas. La RPC `claim_next_agent_task` reserva una tarea de forma atómica y asigna un agente disponible por rol; `finish_agent_task` registra su resultado y libera al agente.
-- Aún falta un worker/scheduler autenticado que invoque estas RPC, ejecute habilidades reales y gestione recuperación/reintentos. Por tanto, la ejecución offline no está activa todavía.
+- Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica y finalización de tareas. Ejecutar con `npm run worker`.
+- **El worker actual es un scaffold de simulación:** registra informes de exploración/excavación/producción/entrega sin modificar inventario, GOLD, ENERGY, wallet ni blockchain. No debe confundirse con la ejecución real de misiones.
+- Pendiente: conectar cada handler con RPC transaccionales de juego, añadir leases/heartbeat y recuperación de tareas huérfanas, validar concurrencia y desplegar el worker como servicio persistente.
