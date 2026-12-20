@@ -55,6 +55,10 @@ begin
     'agent-excavation:' || v_task.id::text
   );
 
+  -- Once the atomic extraction has committed, the reserved budget is spent,
+  -- even if the worker later loses its lease before finalizing the task.
+  update game.agent_tasks set budget_consumed=true where id=v_task.id;
+
   return jsonb_build_object(
     'mode','gameplay',
     'action','excavate_node',
