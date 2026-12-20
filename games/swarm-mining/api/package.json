@@ -7,7 +7,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "worker": "tsx src/worker.ts",
+    "worker:prod": "node dist/worker.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",
