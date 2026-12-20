@@ -199,6 +199,23 @@ const createTaskSchema = z.object({
     energy: z.number().min(0).max(30).default(0)
   }).default({}),
   priority: z.number().int().min(1).max(100).default(50)
+}).superRefine((task, ctx) => {
+  if (task.taskType !== "excavate") return;
+  if (task.resourceBudget.energy < 5) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["resourceBudget", "energy"],
+      message: "excavate_requires_at_least_5_energy"
+    });
+  }
+  const nodeId = task.objective.nodeId;
+  if (typeof nodeId !== "string" || !z.string().uuid().safeParse(nodeId).success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["objective", "nodeId"],
+      message: "excavate_requires_valid_node_id"
+    });
+  }
 });
 const taskStatusSchema = z.object({
   guildId: z.string().uuid(),
