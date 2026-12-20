@@ -144,6 +144,93 @@ paths:
           description: Trade settled
         "409":
           description: Order unavailable or insufficient inventory
+
+  /v1/agent-tasks:
+    get:
+      summary: List tasks for an owned Guild
+      parameters:
+        - name: guildId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Recent Guild tasks
+        "404":
+          description: Guild not found
+    post:
+      summary: Create an approved bounded agent task
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId, taskType]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
+                taskType:
+                  type: string
+                  enum: [explore, excavate, refine, craft, deliver, quality_check]
+                objective:
+                  type: object
+                resourceBudget:
+                  type: object
+                  properties:
+                    gold:
+                      type: number
+                      minimum: 0
+                      maximum: 10
+                    energy:
+                      type: number
+                      minimum: 0
+                      maximum: 30
+                priority:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+      responses:
+        "201":
+          description: Task created
+        "200":
+          description: Idempotent replay of existing task
+        "409":
+          description: Policy, budget or concurrency limit reached
+  /v1/agent-tasks/{taskId}/control:
+    post:
+      summary: Pause or cancel an owned Guild task
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId, status]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
+                status:
+                  type: string
+                  enum: [paused, cancelled]
+      responses:
+        "200":
+          description: Task updated
+        "409":
+          description: Task is not available for control
   /v1/treasury/summary:
     get:
       summary: Get ledger-derived treasury summary
