@@ -225,7 +225,7 @@ paths:
                   format: uuid
                 status:
                   type: string
-                  enum: [paused, cancelled]
+                  enum: [queued, paused, cancelled]
       responses:
         "200":
           description: Task updated
