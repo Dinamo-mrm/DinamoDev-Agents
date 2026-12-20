@@ -29,7 +29,7 @@ Health check: `GET http://localhost:3010/health`.
 - Receta inicial: `crystal_essence` (2 crystal + 1 iron + 2 energy por lote → 1 essence).
 - Consumo de ingredientes, energía, producción de inventario y asientos de ledger ocurren en una única transacción SQL.
 - Payload: `objective.recipeCode` (opcional; por defecto `crystal_essence`) y `objective.batches` (opcional; por defecto 1, máximo 1000 y 4 decimales). El presupuesto de energía debe cubrir 2 unidades por lote.
-- No se habilita aún un mercado NPC automático. El mercado existente permite órdenes y liquidación entre Guilds mediante las RPC existentes; sigue siendo economía virtual cerrada.
+- El Merchant NPC puede comprar órdenes de venta mediante una tesorería virtual limitada: 10.000 GOLD de saldo inicial y 500 GOLD de gasto diario. Comisión 2%; no genera dinero real ni ejecuta retiros.
 
 ## Estado de implementación
 Implementación inicial de health, creación/consulta de Guild, inventario, excavación y mercado. Los endpoints requieren aplicar las migraciones y validar la base de datos antes de considerarse operativos.
@@ -57,6 +57,8 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 9. `009_agent_excavation_execution.sql`
 10. `010_task_budget_release.sql`
 11. `011_agent_exploration.sql`
+12. `012_agent_refining.sql`
+13. `013_npc_merchant.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -69,7 +71,7 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 
 ## Limitaciones conocidas
 - El listado del mercado es público para jugadores autenticados; las mutaciones verifican la propiedad de la Guild en RPC.
-- No hay compradores NPC automáticos; el worker existe, pero aún no está desplegado como servicio continuo ni se ha demostrado la ejecución offline.
+- Merchant NPC tiene compra bajo demanda por endpoint; no hay todavía compras automáticas en segundo plano ni worker desplegado de forma continua.
 - La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
 - No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
 
@@ -84,6 +86,7 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - Existe `src/worker.ts` como consumidor persistente de la cola, con apagado ordenado, polling, reclamación atómica, heartbeat y finalización protegida por el lease. Ejecutar con `npm run worker`.
 - La excavación dispone de un flujo real para tareas `excavate`: `execute_agent_excavation` valida lease, nodo y presupuesto mínimo de 5 ENERGY, y delega en `excavate_node` con clave idempotente derivada del ID de tarea.
 - La exploración dispone de un flujo real para tareas `explore`: `execute_agent_exploration` valida el lease y registra descubrimientos por Guild en `guild_discoveries`. El objetivo acepta `mapCode`, `centerX`, `centerY` y `radius` (1–10); por defecto explora `island_e_01` alrededor de la celda (7,7) con radio 5. Los descubrimientos previos no se duplican. `GET /v1/guilds/:guildId/state` devuelve también los IDs de nodos descubiertos.
-- **Refinado, fabricación, entrega y QA continúan en simulación.** No hay operaciones MetaMask, blockchain ni pagos reales.
+- Refinado está implementado mediante la migración 012. `craft` reutiliza por ahora la misma RPC de refinado; entrega y QA continúan en simulación. No hay operaciones MetaMask, blockchain ni pagos reales.
+- Merchant NPC está implementado mediante migración 013 y endpoint `POST /v1/market/orders/:orderId/accept-npc`. Compra órdenes de venta publicadas por la Guild, con tesorería virtual inicial de 10.000 GOLD, límite de gasto de 500 GOLD por día y comisión del 2%.
 - La migración 010 libera las reservas GOLD/ENERGY de tareas `failed` o `cancelled` si aún no hubo una mutación de juego. Una extracción ya confirmada marca el presupuesto como consumido y no se reembolsa aunque el worker pierda el lease antes de finalizar la tarea.
 - Pendiente: validar concurrencia y ejecutar pruebas de integración contra Supabase staging.
