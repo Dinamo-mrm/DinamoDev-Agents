@@ -1,0 +1,249 @@
+openapi: 3.1.0
+info:
+  title: DinamoDev Swarm Mining Game API
+  version: 0.1.0
+  description: >
+    Contrato inicial del backend del Módulo 1. Todas las mutaciones son
+    server-authoritative. El cliente Godot nunca escribe saldos directamente.
+servers:
+  - url: https://game-api.example.invalid
+    description: Placeholder; replace only after deployment.
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Health check
+      responses:
+        "200":
+          description: Service available
+  /v1/guilds:
+    post:
+      summary: Create the player's guild
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 3
+                  maxLength: 40
+      responses:
+        "201":
+          description: Guild created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guild"
+        "409":
+          description: Player already owns a guild
+  /v1/guilds/{guildId}/state:
+    get:
+      summary: Get guild snapshot
+      parameters:
+        - $ref: "#/components/parameters/GuildId"
+      responses:
+        "200":
+          description: Guild state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  guild:
+                    $ref: "#/components/schemas/Guild"
+                  agents:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Agent"
+                  inventory:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/InventoryItem"
+  /v1/mining/nodes/{nodeId}/excavate:
+    post:
+      summary: Request a mining action
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId, toolCode]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
+                toolCode:
+                  type: string
+      responses:
+        "202":
+          description: Mining job accepted
+        "409":
+          description: Node depleted or request already processed
+  /v1/market/orders:
+    post:
+      summary: Create a buy or sell order
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guildId, resourceCode, side, quantity, unitPrice]
+              properties:
+                guildId:
+                  type: string
+                  format: uuid
+                resourceCode:
+                  type: string
+                side:
+                  type: string
+                  enum: [buy, sell]
+                quantity:
+                  type: number
+                  exclusiveMinimum: 0
+                unitPrice:
+                  type: number
+                  exclusiveMinimum: 0
+      responses:
+        "201":
+          description: Order created
+  /v1/market/orders/{orderId}/accept:
+    post:
+      summary: Accept and atomically settle an order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Trade settled
+        "409":
+          description: Order unavailable or insufficient inventory
+  /v1/treasury/summary:
+    get:
+      summary: Get ledger-derived treasury summary
+      responses:
+        "200":
+          description: Gross, fees, costs, reserves and net totals
+  /v1/wallet/nonce:
+    post:
+      summary: Issue a short-lived one-time wallet nonce
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [walletAddress, chainId]
+              properties:
+                walletAddress:
+                  type: string
+                  pattern: "^0x[a-fA-F0-9]{40}$"
+                chainId:
+                  type: integer
+      responses:
+        "200":
+          description: Nonce and message to sign
+  /v1/wallet/verify:
+    post:
+      summary: Verify wallet signature and consume nonce
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, signature]
+              properties:
+                message:
+                  type: string
+                signature:
+                  type: string
+      responses:
+        "200":
+          description: Wallet linked
+        "401":
+          description: Invalid, expired or already-used nonce
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    GuildId:
+      name: guildId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+  schemas:
+    Guild:
+      type: object
+      required: [id, name, rank]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        rank:
+          type: string
+          enum: [E, D, C, B, A, S]
+    Agent:
+      type: object
+      required: [id, role, rank, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [scout, miner, alchemist, guardian, merchant, qa]
+        rank:
+          type: string
+          enum: [E, D, C, B, A, S]
+        status:
+          type: string
+          enum: [idle, queued, working, resting, disabled]
+    InventoryItem:
+      type: object
+      required: [resourceCode, quantity]
+      properties:
+        resourceCode:
+          type: string
+        quantity:
+          type: number
+          minimum: 0
