@@ -138,6 +138,32 @@ paths:
           description: Server-calculated result and reward
         "409":
           description: Expedition is not ready
+  /v1/dungeons/expeditions/{expeditionId}/combat/turn:
+    post:
+      summary: Play a server-authoritative dungeon combat turn
+      parameters:
+        - name: expeditionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [attack, defend, skill]
+      responses:
+        "200":
+          description: Combat state after the turn
+        "409":
+          description: Expedition is not active or combat action rejected
   /v1/inventory:
     get:
       summary: List inventory for an owned Guild
