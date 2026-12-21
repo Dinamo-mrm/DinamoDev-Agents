@@ -253,12 +253,22 @@ app.post("/v1/dungeons/expeditions/:expeditionId/resolve", { preHandler: require
   const { data: guild } = await db.schema("game").from("guilds").select("id")
     .eq("id", expedition.guild_id).eq("owner_id", request.player.id).maybeSingle();
   if (!guild) return reply.code(404).send({ error: "expedition_not_found" });
-  const { data, error } = await db.schema("game").rpc("resolve_dungeon_expedition", {
-    p_expedition_id: expeditionId.data
+  return reply.code(409).send({ error: "combat_turns_required", message: "Use the combat turn endpoint to resolve this expedition." });
+});
+
+const dungeonCombatSchema = z.object({ action: z.enum(["attack", "defend", "skill"]) });
+app.post("/v1/dungeons/expeditions/:expeditionId/combat/turn", { preHandler: requirePlayer }, async (request: any, reply) => {
+  const expeditionId = z.string().uuid().safeParse(request.params.expeditionId);
+  const parsed = dungeonCombatSchema.safeParse(request.body);
+  if (!expeditionId.success || !parsed.success) return reply.code(400).send({ error: "invalid_combat_payload" });
+  const { data, error } = await db.schema("game").rpc("play_dungeon_combat_turn", {
+    p_user_id: request.player.id,
+    p_expedition_id: expeditionId.data,
+    p_action: parsed.data.action
   });
   if (error) {
-    request.log.warn({ err: error }, "dungeon resolution rejected");
-    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "dungeon_resolution_failed", message: error.message });
+    request.log.warn({ err: error }, "dungeon combat turn rejected");
+    return reply.code(error.code === "P0001" ? 409 : 400).send({ error: "dungeon_combat_failed", message: error.message });
   }
   return reply.code(200).send(data);
 });
