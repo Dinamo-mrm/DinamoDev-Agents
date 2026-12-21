@@ -60,6 +60,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 12. `012_agent_refining.sql`
 13. `013_npc_merchant.sql`
 14. `014_dungeon_engine.sql`
+15. `015_dungeon_combat.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
 
@@ -87,6 +88,15 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - La resolución es idempotente y la API limita el acceso al propietario de la Guild.
 - Limitación: resolución bajo demanda; combate por turnos, habilidades, jefes avanzados, loot tables configurables y worker automático quedan para la siguiente iteración.
 - No se ha aplicado ni probado esta migración contra Supabase staging.
+
+
+## Dungeon Combat (M1)
+- La migración 015 añade estado de combate y eventos por turno, con HP de grupo y guardián.
+- Endpoint: `POST /v1/dungeons/expeditions/:expeditionId/combat/turn`; acciones permitidas: `attack`, `defend`, `skill`.
+- El servidor deriva el daño del rango de agentes y de la mazmorra. El cliente solo elige la acción; no envía daño, HP ni recompensas.
+- El combate termina al derrotar al guardián, al caer el grupo o al alcanzar 12 turnos. La recompensa se acredita una sola vez en inventario y ledger.
+- La antigua ruta `/resolve` devuelve `409 combat_turns_required`; debe usarse el endpoint de turnos para resolver expediciones.
+- Estado actual: un guardián por expedición, sin habilidades equipables, estados alterados ni múltiples fases de jefe. Requiere pruebas SQL de integración antes de staging/producción.
 
 ## Autonomía M1 aprobada
 - Modo: **híbrido**; riesgo: **equilibrado**.
