@@ -44,7 +44,6 @@ begin
  into v_party_power from game.agent_units where guild_id=v_exp.guild_id and id=any(v_exp.party_agent_ids);
  v_turn:=v_state.turn_no+1;
  v_party_damage:=greatest(1,v_party_power+case p_action when 'skill' then 12 when 'defend' then -4 else 0 end);
- v_enemy_damage:=greatest(1,10+v_exp.dungeon_rank::text collate "C" is null::integer);
  v_enemy_damage:=10+(case v_exp.dungeon_rank when 'E' then 0 when 'D' then 2 when 'C' then 4 when 'B' then 6 when 'A' then 8 else 12 end);
  v_enemy_hp:=greatest(0,v_state.enemy_hp-v_party_damage);
  v_party_hp:=greatest(0,v_state.party_hp-case when p_action='defend' then greatest(1,v_enemy_damage/2) else v_enemy_damage end);
