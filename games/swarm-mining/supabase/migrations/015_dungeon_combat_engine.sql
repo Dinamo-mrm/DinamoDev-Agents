@@ -17,6 +17,7 @@ create table if not exists game.dungeon_combat_turns (
   expedition_id uuid not null references game.dungeon_expeditions(id) on delete restrict,
   turn_no integer not null,
   action text not null check (action in ('attack','defend','skill')),
+  idempotency_key text not null unique,
   player_damage integer not null default 0,
   enemy_damage integer not null default 0,
   enemy_hp_after integer not null,
@@ -51,7 +52,7 @@ create trigger trg_initialize_dungeon_combat after insert on game.dungeon_encoun
 for each row execute function game.initialize_dungeon_combat();
 
 create or replace function game.play_dungeon_combat_turn(
- p_user_id uuid,p_expedition_id uuid,p_action text
+ p_user_id uuid,p_expedition_id uuid,p_action text,p_idempotency_key text
 ) returns jsonb
 language plpgsql security definer set search_path=''
 as $fn$
@@ -63,7 +64,16 @@ declare
  v_reward integer;
  v_resource text;
  v_party_rank integer;
+ v_existing game.dungeon_combat_turns%rowtype;
 begin
+ if p_idempotency_key is null or length(p_idempotency_key)<16 or length(p_idempotency_key)>128 then
+  raise exception using errcode='22023',message='idempotency_key_required';
+ end if;
+ select * into v_existing from game.dungeon_combat_turns where idempotency_key=p_idempotency_key;
+ if found then
+  select * into v_state from game.dungeon_combat_state where expedition_id=v_existing.expedition_id;
+  return jsonb_build_object('replayed',true,'status',v_state.combat_status,'enemyHp',v_state.enemy_hp,'partyHp',v_state.party_hp,'turn',v_existing.turn_no,'playerDamage',v_existing.player_damage,'enemyDamage',v_existing.enemy_damage);
+ end if;
  if p_action not in ('attack','defend','skill') then
   raise exception using errcode='22023',message='invalid_combat_action';
  end if;
@@ -80,6 +90,9 @@ begin
  if v_exp.status<>'active' then raise exception using errcode='P0001',message='expedition_not_active'; end if;
  select coalesce(sum(case rank when 'E' then 1 when 'D' then 2 when 'C' then 3 when 'B' then 4 when 'A' then 5 else 6 end),0)
  into v_party_rank from game.agent_units where id=any(v_exp.party_agent_ids) and guild_id=v_exp.guild_id;
+ if p_action='skill' and mod(v_state.turn_no,3)<>0 then
+  raise exception using errcode='P0001',message='skill_cooldown_active';
+ end if;
  v_attack:=case p_action when 'attack' then greatest(8,v_party_rank*5) when 'skill' then greatest(15,v_party_rank*8) else 0 end;
  v_attack:=least(v_state.enemy_hp,v_attack);
  v_enemy_attack:=case when p_action='defend' then 2 else 8 end;
@@ -93,8 +106,8 @@ begin
   combat_status=case when enemy_hp-v_attack<=0 then 'victory' when party_hp-v_enemy_attack<=0 then 'defeat' else 'active' end,
   updated_at=now()
  where expedition_id=p_expedition_id returning * into v_state;
- insert into game.dungeon_combat_turns(expedition_id,turn_no,action,player_damage,enemy_damage,enemy_hp_after,party_hp_after)
- values(p_expedition_id,v_state.turn_no,p_action,v_attack,v_enemy_attack,v_state.enemy_hp,v_state.party_hp);
+ insert into game.dungeon_combat_turns(expedition_id,turn_no,action,idempotency_key,player_damage,enemy_damage,enemy_hp_after,party_hp_after)
+ values(p_expedition_id,v_state.turn_no,p_action,p_idempotency_key,v_attack,v_enemy_attack,v_state.enemy_hp,v_state.party_hp);
  if v_state.combat_status='victory' then
   v_resource:=case when v_exp.dungeon_rank in ('A','S') then 'crystal' else 'iron' end;
   v_reward:=(case v_exp.dungeon_rank when 'E' then 2 when 'D' then 4 when 'C' then 6 when 'B' then 8 when 'A' then 10 else 12 end)+cardinality(v_exp.party_agent_ids);
@@ -119,6 +132,6 @@ begin
   'rewardQuantity',case when v_state.combat_status='victory' then v_reward else 0 end);
 end;
 $fn$;
-revoke all on function game.play_dungeon_combat_turn(uuid,uuid,text) from public,anon,authenticated;
+revoke all on function game.play_dungeon_combat_turn(uuid,uuid,text,text) from public,anon,authenticated;
 grant execute on function game.play_dungeon_combat_turn(uuid,uuid,text) to service_role;
 commit;
