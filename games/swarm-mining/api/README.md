@@ -60,6 +60,7 @@ Aplicar una sola vez y en este orden, en un proyecto Supabase exclusivo:
 12. `012_agent_refining.sql`
 13. `013_npc_merchant.sql`
 14. `014_dungeon_engine.sql`
+15. `015_dungeon_combat_engine.sql`
 15. `015_dungeon_combat.sql`
 
 El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porque creaba un modelo paralelo en `public.game_*`, incompatible con el esquema vigente `game.*`.
@@ -77,6 +78,16 @@ El antiguo borrador `0001_swarm_mining_core.sql` fue retirado de esta rama porqu
 - La vinculación MetaMask, la cadena blockchain y cualquier activo on-chain quedan fuera de M1.
 - No declarar el servicio listo para producción hasta pasar pruebas de integración y concurrencia contra una base de staging.
 
+
+## Dungeon Combat Engine (M1)
+- La migración 015 crea estado de combate por expedición y un historial append-only de turnos.
+- El trigger de encuentros inicializa HP de enemigo y grupo usando rangos de agentes y dungeon.
+- Endpoint: `POST /v1/dungeons/expeditions/:expeditionId/combat/turn`; requiere Bearer JWT y `Idempotency-Key` de 16–128 caracteres.
+- Acciones: `attack`, `defend`, `skill`. Skill está disponible cada tres turnos; el daño y las represalias se calculan exclusivamente en SQL.
+- Victoria: liquida una recompensa de hierro (rangos E–B) o cristal (A–S) en inventario y ledger, marca el encuentro derrotado y libera los agentes.
+- Derrota: cierra la expedición y libera los agentes sin recompensa.
+- Repetir una clave idempotente devuelve el resultado previo sin aplicar daño dos veces.
+- No se ha aplicado ni probado la migración 015 en Supabase staging. Falta prueba real de SQL, balance de daño, worker offline y progresión/loot avanzado.
 
 ## Dungeon Engine (M1)
 - La migración 014 crea expediciones, encuentros y RPC transaccionales de inicio/resolución.
