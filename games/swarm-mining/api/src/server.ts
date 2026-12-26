@@ -260,11 +260,14 @@ const dungeonCombatSchema = z.object({ action: z.enum(["attack", "defend", "skil
 app.post("/v1/dungeons/expeditions/:expeditionId/combat/turn", { preHandler: requirePlayer }, async (request: any, reply) => {
   const expeditionId = z.string().uuid().safeParse(request.params.expeditionId);
   const parsed = dungeonCombatSchema.safeParse(request.body);
+  const key = getIdempotencyKey(request);
   if (!expeditionId.success || !parsed.success) return reply.code(400).send({ error: "invalid_combat_payload" });
+  if (!key) return reply.code(400).send({ error: "idempotency_key_required" });
   const { data, error } = await db.schema("game").rpc("play_dungeon_combat_turn", {
     p_user_id: request.player.id,
     p_expedition_id: expeditionId.data,
-    p_action: parsed.data.action
+    p_action: parsed.data.action,
+    p_idempotency_key: key
   });
   if (error) {
     request.log.warn({ err: error }, "dungeon combat turn rejected");
