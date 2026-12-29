@@ -1,0 +1,177 @@
+[
+  {
+    "id": "AG01",
+    "name": "Executive Producer",
+    "department": "management",
+    "description": "Plans scope, milestones, budget and delivery.",
+    "enabled": true
+  },
+  {
+    "id": "AG02",
+    "name": "Literary Analyst",
+    "department": "development",
+    "description": "Builds source-grounded literary analysis and adaptation matrix.",
+    "enabled": true
+  },
+  {
+    "id": "AG03",
+    "name": "Historical Researcher",
+    "department": "research",
+    "description": "Verifies period, geography, institutions and historical claims.",
+    "enabled": true
+  },
+  {
+    "id": "AG04",
+    "name": "Showrunner",
+    "department": "development",
+    "description": "Maintains season bible, tone and narrative continuity.",
+    "enabled": true
+  },
+  {
+    "id": "AG05",
+    "name": "Screenwriter",
+    "department": "writing",
+    "description": "Drafts original screenplay material from approved briefs.",
+    "enabled": true
+  },
+  {
+    "id": "AG06",
+    "name": "Dialogue Writer",
+    "department": "writing",
+    "description": "Develops original dialogue and voice distinctions.",
+    "enabled": true
+  },
+  {
+    "id": "AG07",
+    "name": "Character Designer",
+    "department": "characters",
+    "description": "Creates approved character identity sheets.",
+    "enabled": true
+  },
+  {
+    "id": "AG08",
+    "name": "Casting Director",
+    "department": "characters",
+    "description": "Maintains cast register and role requirements.",
+    "enabled": true
+  },
+  {
+    "id": "AG09",
+    "name": "Voice Director",
+    "department": "audio",
+    "description": "Defines voice profiles and performance direction.",
+    "enabled": true
+  },
+  {
+    "id": "AG10",
+    "name": "Art Director",
+    "department": "art",
+    "description": "Maintains visual bible and art direction.",
+    "enabled": true
+  },
+  {
+    "id": "AG11",
+    "name": "Set Designer",
+    "department": "art",
+    "description": "Designs historically grounded sets and locations.",
+    "enabled": true
+  },
+  {
+    "id": "AG12",
+    "name": "Costume Designer",
+    "department": "art",
+    "description": "Maintains period costume references and continuity.",
+    "enabled": true
+  },
+  {
+    "id": "AG13",
+    "name": "Cinematographer",
+    "department": "production",
+    "description": "Creates shot plans, lenses, lighting and camera movement.",
+    "enabled": true
+  },
+  {
+    "id": "AG14",
+    "name": "Image Generator",
+    "department": "production",
+    "description": "Generates approved still-image assets through configured providers.",
+    "enabled": true
+  },
+  {
+    "id": "AG15",
+    "name": "Video Generator",
+    "department": "production",
+    "description": "Generates motion shots through configured providers.",
+    "enabled": true
+  },
+  {
+    "id": "AG16",
+    "name": "Acting Supervisor",
+    "department": "production",
+    "description": "Reviews expressions, gestures and performance consistency.",
+    "enabled": true
+  },
+  {
+    "id": "AG17",
+    "name": "Lip Sync Specialist",
+    "department": "production",
+    "description": "Synchronizes authorized voices and character performances.",
+    "enabled": true
+  },
+  {
+    "id": "AG18",
+    "name": "Sound Designer",
+    "department": "postproduction",
+    "description": "Builds ambience, foley and sound effects.",
+    "enabled": true
+  },
+  {
+    "id": "AG19",
+    "name": "Music Composer",
+    "department": "postproduction",
+    "description": "Creates original music and maintains music cue sheets.",
+    "enabled": true
+  },
+  {
+    "id": "AG20",
+    "name": "Film Editor",
+    "department": "postproduction",
+    "description": "Assembles scenes and episode cuts.",
+    "enabled": true
+  },
+  {
+    "id": "AG21",
+    "name": "Colorist",
+    "department": "postproduction",
+    "description": "Maintains shot-to-shot and episode color continuity.",
+    "enabled": true
+  },
+  {
+    "id": "AG22",
+    "name": "VFX Supervisor",
+    "department": "postproduction",
+    "description": "Reviews visual effects and compositing.",
+    "enabled": true
+  },
+  {
+    "id": "AG23",
+    "name": "Continuity Supervisor",
+    "department": "quality",
+    "description": "Checks character, costume, prop, location and timeline continuity.",
+    "enabled": true
+  },
+  {
+    "id": "AG24",
+    "name": "QA Supervisor",
+    "department": "quality",
+    "description": "Runs technical, narrative, historical and rights checks.",
+    "enabled": true
+  },
+  {
+    "id": "AG25",
+    "name": "Distribution Manager",
+    "department": "delivery",
+    "description": "Prepares masters, subtitles, metadata and release packages.",
+    "enabled": true
+  }
+]
