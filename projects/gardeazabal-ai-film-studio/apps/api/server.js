@@ -37,6 +37,7 @@ async function readStore() {
       },
       tasks: [],
       approvals: [],
+      workers: [],
       createdAt: new Date().toISOString()
     };
     await writeStore(initial);
@@ -83,6 +84,34 @@ app.get("/api/project", async (_req, res) => {
 
 app.get("/api/agents", (_req, res) => {
   res.json({ total: agentCatalog.length, agents: agentCatalog });
+});
+
+
+app.get("/api/workers", async (_req, res) => {
+  const store = await readStore();
+  res.json({ total: (store.workers || []).length, workers: store.workers || [] });
+});
+
+app.post("/api/workers/heartbeat", async (req, res) => {
+  const { workerId, hostname = "unknown", platform = "unknown", capabilities = [] } = req.body || {};
+  if (typeof workerId !== "string" || !/^[a-zA-Z0-9._-]{3,80}$/.test(workerId)) {
+    return res.status(400).json({ error: "workerId inválido." });
+  }
+  const store = await readStore();
+  store.workers = store.workers || [];
+  const heartbeat = {
+    workerId,
+    hostname: String(hostname).slice(0, 120),
+    platform: String(platform).slice(0, 80),
+    capabilities: Array.isArray(capabilities) ? capabilities.slice(0, 30).map(v => String(v).slice(0, 80)) : [],
+    lastSeen: new Date().toISOString(),
+    status: "online"
+  };
+  const index = store.workers.findIndex(worker => worker.workerId === workerId);
+  if (index >= 0) store.workers[index] = heartbeat;
+  else store.workers.push(heartbeat);
+  await writeStore(store);
+  res.json({ ok: true, worker: heartbeat });
 });
 
 app.get("/api/tasks", async (_req, res) => {
