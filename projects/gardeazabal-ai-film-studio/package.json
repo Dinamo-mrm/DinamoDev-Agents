@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "node --watch apps/api/server.js",
     "start": "node apps/api/server.js",
-    "check": "node --check apps/api/server.js"
+    "check": "node --check apps/api/server.js",
+    "worker": "node apps/worker/worker.js",
+    "test": "node scripts/validate.js"
   },
   "dependencies": {
     "cors": "2.8.5",
