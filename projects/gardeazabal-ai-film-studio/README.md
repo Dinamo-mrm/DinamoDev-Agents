@@ -44,8 +44,8 @@ Toshiba SERVER example:
 ```env
 HOST=127.0.0.1
 PORT=3088
-STUDIO_DATA_DIR=G:\\SecBrain\\GardeazabalFilmStudio\\data
-STUDIO_ASSET_ROOT=G:\\SecBrain\\GardeazabalFilmStudio\\assets
+STUDIO_DATA_DIR=G:/SecBrain/GardeazabalFilmStudio\\data
+STUDIO_ASSET_ROOT=G:/SecBrain/GardeazabalFilmStudio\\assets
 ```
 
 Dell WORKER example:
@@ -53,7 +53,7 @@ Dell WORKER example:
 WORKER_ID=dell-worker-01
 STUDIO_API_URL=http://<TOSHIBA_LAN_IP>:3088
 STUDIO_API_TOKEN=<shared-long-random-token>
-STUDIO_ASSET_ROOT=Z:\\SecBrain\\GardeazabalFilmStudio\\assets
+STUDIO_ASSET_ROOT=Z:/SecBrain/GardeazabalFilmStudio\\assets
 ```
 
 The Toshiba API should remain bound to localhost until firewall rules, authentication and LAN access have been configured. Never expose the service publicly without authentication and TLS.
