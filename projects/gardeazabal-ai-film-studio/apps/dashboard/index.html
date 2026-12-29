@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>Gardeazabal AI Film Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">G</span><div><strong>GARDEAZABAL</strong><small>AI FILM STUDIO · CONTROL ROOM</small></div></div>
+    <div class="top-actions"><span class="live-dot"></span><span id="connection">Conectando...</span><button id="tokenButton" class="button ghost">Token</button></div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div><p class="eyebrow">PROYECTO ACTIVO · PREPRODUCCIÓN</p><h1 id="projectTitle">Cóndores no entierran todos los días</h1><p class="muted">Control de producción · Temporada 01 · 12 episodios × 15 minutos</p></div>
+      <div class="hero-tag">IA-FIRST <span>·</span> 16:9 <span>·</span> 4K TARGET</div>
+    </section>
+    <section class="metrics">
+      <article class="metric"><span>AGENTES</span><strong id="agentCount">25</strong><small>Roles registrados</small></article>
+      <article class="metric"><span>TAREAS</span><strong id="taskCount">0</strong><small>En cola y registradas</small></article>
+      <article class="metric"><span>PENDIENTES</span><strong id="pendingCount">0</strong><small>Requieren aprobación</small></article>
+      <article class="metric"><span>ALMACENAMIENTO</span><strong class="metric-status">LOCAL</strong><small id="storageLabel">Verificando ruta</small></article>
+    </section>
+    <section class="workspace">
+      <div class="panel agents-panel">
+        <div class="panel-heading"><div><p class="eyebrow">DEPARTAMENTOS</p><h2>Agentes de producción</h2></div><span class="counter" id="agentCounter">25 ROLES</span></div>
+        <div id="agents" class="agent-grid"><div class="empty">Cargando agentes...</div></div>
+      </div>
+      <aside class="panel task-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ORQUESTACIÓN</p><h2>Nueva tarea</h2></div></div>
+        <form id="taskForm">
+          <label>Título<input name="title" required minlength="3" placeholder="Ej. Diseñar ficha visual de Agripina"></label>
+          <label>Descripción<textarea name="description" rows="3" placeholder="Instrucciones y criterios de aceptación"></textarea></label>
+          <div class="form-row">
+            <label>Agente<select name="agentId" id="agentSelect"></select></label>
+            <label>Episodio<select name="episode"><option>EP01</option><option>EP02</option><option>EP03</option><option>EP04</option><option>EP05</option><option>EP06</option><option>EP07</option><option>EP08</option><option>EP09</option><option>EP10</option><option>EP11</option><option>EP12</option></select></label>
+          </div>
+          <button class="button primary" type="submit">Crear tarea <span>＋</span></button>
+          <p id="formMessage" class="form-message"></p>
+        </form>
+      </aside>
+    </section>
+    <section class="panel queue-panel">
+      <div class="panel-heading"><div><p class="eyebrow">PRODUCCIÓN</p><h2>Cola de trabajo y aprobaciones</h2></div><button class="button ghost" id="refreshButton">Actualizar</button></div>
+      <div class="table-wrap"><table><thead><tr><th>TAREA</th><th>AGENTE</th><th>EPISODIO</th><th>ESTADO</th><th>APROBACIÓN</th><th>ACCIÓN</th></tr></thead><tbody id="tasks"><tr><td colspan="6" class="empty">Todavía no hay tareas.</td></tr></tbody></table></div>
+    </section>
+    <footer><span>GARDEAZABAL AI FILM STUDIO · MVP 0.1</span><span>Los trabajos requieren aprobación humana. Generación IA desactivada por defecto.</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
