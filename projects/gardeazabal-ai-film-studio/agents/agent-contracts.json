@@ -1,0 +1,527 @@
+[
+  {
+    "id": "AG01",
+    "name": "Executive Producer",
+    "department": "management",
+    "description": "Plans scope, milestones, budget and delivery.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG02",
+    "name": "Literary Analyst",
+    "department": "development",
+    "description": "Builds source-grounded literary analysis and adaptation matrix.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG03",
+    "name": "Historical Researcher",
+    "department": "research",
+    "description": "Verifies period, geography, institutions and historical claims.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG04",
+    "name": "Showrunner",
+    "department": "development",
+    "description": "Maintains season bible, tone and narrative continuity.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG05",
+    "name": "Screenwriter",
+    "department": "writing",
+    "description": "Drafts original screenplay material from approved briefs.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG06",
+    "name": "Dialogue Writer",
+    "department": "writing",
+    "description": "Develops original dialogue and voice distinctions.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG07",
+    "name": "Character Designer",
+    "department": "characters",
+    "description": "Creates approved character identity sheets.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG08",
+    "name": "Casting Director",
+    "department": "characters",
+    "description": "Maintains cast register and role requirements.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG09",
+    "name": "Voice Director",
+    "department": "audio",
+    "description": "Defines voice profiles and performance direction.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG10",
+    "name": "Art Director",
+    "department": "art",
+    "description": "Maintains visual bible and art direction.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG11",
+    "name": "Set Designer",
+    "department": "art",
+    "description": "Designs historically grounded sets and locations.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG12",
+    "name": "Costume Designer",
+    "department": "art",
+    "description": "Maintains period costume references and continuity.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG13",
+    "name": "Cinematographer",
+    "department": "production",
+    "description": "Creates shot plans, lenses, lighting and camera movement.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG14",
+    "name": "Image Generator",
+    "department": "production",
+    "description": "Generates approved still-image assets through configured providers.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": true,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG15",
+    "name": "Video Generator",
+    "department": "production",
+    "description": "Generates motion shots through configured providers.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": true,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG16",
+    "name": "Acting Supervisor",
+    "department": "production",
+    "description": "Reviews expressions, gestures and performance consistency.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG17",
+    "name": "Lip Sync Specialist",
+    "department": "production",
+    "description": "Synchronizes authorized voices and character performances.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": true,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG18",
+    "name": "Sound Designer",
+    "department": "postproduction",
+    "description": "Builds ambience, foley and sound effects.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": true,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG19",
+    "name": "Music Composer",
+    "department": "postproduction",
+    "description": "Creates original music and maintains music cue sheets.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": true,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG20",
+    "name": "Film Editor",
+    "department": "postproduction",
+    "description": "Assembles scenes and episode cuts.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG21",
+    "name": "Colorist",
+    "department": "postproduction",
+    "description": "Maintains shot-to-shot and episode color continuity.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG22",
+    "name": "VFX Supervisor",
+    "department": "postproduction",
+    "description": "Reviews visual effects and compositing.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG23",
+    "name": "Continuity Supervisor",
+    "department": "quality",
+    "description": "Checks character, costume, prop, location and timeline continuity.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG24",
+    "name": "QA Supervisor",
+    "department": "quality",
+    "description": "Runs technical, narrative, historical and rights checks.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": false,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  },
+  {
+    "id": "AG25",
+    "name": "Distribution Manager",
+    "department": "delivery",
+    "description": "Prepares masters, subtitles, metadata and release packages.",
+    "inputSchema": {
+      "projectId": "uuid",
+      "episodeId": "uuid|null",
+      "brief": "string",
+      "references": "array"
+    },
+    "outputSchema": {
+      "artifacts": "array",
+      "notes": "string",
+      "warnings": "array"
+    },
+    "approvalRequired": true,
+    "externalGenerationAllowed": false,
+    "defaultCostLimitUsd": 0,
+    "maxRetries": 2
+  }
+]
