@@ -20,13 +20,16 @@ app.use(express.json({ limit: "1mb" }));
 
 const agentCatalog = require(path.join(ROOT, "agents", "agents.json"));
 
-async function readStore() {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    return JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    const initial = {
+let storeInitialization;
+async function ensureStore() {
+  if (!storeInitialization) {
+    storeInitialization = (async () => {
+      await fs.mkdir(DATA_DIR, { recursive: true });
+      try {
+        await fs.access(DATA_FILE);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        const initial = {
       project: {
         id: "GAFS-001",
         title: "Cóndores no entierran todos los días",
@@ -38,11 +41,17 @@ async function readStore() {
       tasks: [],
       approvals: [],
       workers: [],
-      createdAt: new Date().toISOString()
-    };
-    await writeStore(initial);
-    return initial;
+          createdAt: new Date().toISOString()
+        };
+        await writeStore(initial);
+      }
+    })();
   }
+  await storeInitialization;
+}
+async function readStore() {
+  await ensureStore();
+  return JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
 }
 
 async function writeStore(store) {
