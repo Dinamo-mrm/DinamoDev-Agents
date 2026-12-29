@@ -1,0 +1,32 @@
+name: Gardeazabal Film Studio MVP CI
+
+on:
+  push:
+    branches:
+      - feature/gardeazabal-film-studio-mvp
+    paths:
+      - 'projects/gardeazabal-ai-film-studio/**'
+      - '.github/workflows/gardeazabal-film-studio.yml'
+  pull_request:
+    paths:
+      - 'projects/gardeazabal-ai-film-studio/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/gardeazabal-ai-film-studio
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate catalog and security schema
+        run: npm test
+      - name: Check API syntax
+        run: npm run check
