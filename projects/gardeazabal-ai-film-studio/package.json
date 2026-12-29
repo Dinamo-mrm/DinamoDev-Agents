@@ -1,0 +1,19 @@
+{
+  "name": "gardeazabal-ai-film-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first AI film production control studio",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch apps/api/server.js",
+    "start": "node apps/api/server.js",
+    "check": "node --check apps/api/server.js"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "dotenv": "16.4.7",
+    "express": "4.21.2"
+  }
+}
