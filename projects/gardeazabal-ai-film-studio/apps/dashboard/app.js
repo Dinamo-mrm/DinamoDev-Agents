@@ -41,7 +41,7 @@ async function loadAll() {
     el("agentCounter").textContent = agentData.total + " ROLES";
     el("taskCount").textContent = taskData.total;
     el("pendingCount").textContent = taskData.tasks.filter(t => t.approvalStatus === "pending").length;
-    el("storageLabel").textContent = health.storage;
+    el("storageLabel").textContent = health.storage;\n    const onlineWorkers = workerData.workers.filter(w => Date.now() - new Date(w.lastSeen).getTime() < 45000);\n    el("workerCount").textContent = onlineWorkers.length;\n    el("workerLabel").textContent = onlineWorkers.length ? onlineWorkers.map(w => w.workerId).join(", ") : "Dell sin conexión";
     renderAgents();
     renderTasks(taskData.tasks);
   } catch (error) {
