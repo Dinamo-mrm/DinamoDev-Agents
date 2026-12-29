@@ -1,6 +1,6 @@
 # GARDEAZABAL AI FILM STUDIO
 
-MVP 1.0: local-first production control room for a 12-episode, 15-minute Colombian historical drama series.
+MVP 0.1: local-first production control room for a 12-episode, 15-minute Colombian historical drama series.
 
 ## Approved operating decisions
 - Infrastructure: DinamoDev (Toshiba SERVER + Dell WORKER).
@@ -15,6 +15,7 @@ MVP 1.0: local-first production control room for a 12-episode, 15-minute Colombi
 - Persistent local task queue (JSON store).
 - Task creation and human approval.
 - Health endpoint and storage-path reporting.
+- Dell worker heartbeat endpoint and worker process.
 - Supabase schema blueprint with RLS; remote database is intentionally not provisioned yet.
 - Provider adapters are designed as opt-in integrations; no API keys or generation calls are required for the local demo.
 
@@ -56,6 +57,9 @@ STUDIO_ASSET_ROOT=Z:\\SecBrain\\GardeazabalFilmStudio\\assets
 ```
 
 The Toshiba API should remain bound to localhost until firewall rules, authentication and LAN access have been configured. Never expose the service publicly without authentication and TLS.
+
+## Dell worker heartbeat
+On the Dell, copy `.env.example` to `.env`, set `STUDIO_API_URL`, `STUDIO_API_TOKEN` and `WORKER_ID`, then run `npm run worker`. The worker reports its heartbeat and capabilities; it does not yet execute image/video generation jobs.
 
 ## Supabase
 - `database/schema.sql` is the reviewed schema blueprint.
