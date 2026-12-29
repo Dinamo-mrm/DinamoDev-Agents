@@ -1,6 +1,7 @@
 const API = "/api";
 let agents = [];
 let token = sessionStorage.getItem("studioToken") || "";
+let tokenPromptPromise = null;
 
 function headers(extra = {}) {
   return { "Content-Type": "application/json", ...(token ? { "x-studio-token": token } : {}), ...extra };
@@ -8,8 +9,16 @@ function headers(extra = {}) {
 async function api(url, options = {}) {
   const response = await fetch(API + url, { ...options, headers: headers(options.headers || {}) });
   if (response.status === 401) {
-    token = prompt("Introduce el token local del estudio") || "";
-    sessionStorage.setItem("studioToken", token);
+    if (!tokenPromptPromise) {
+      tokenPromptPromise = Promise.resolve(prompt("Introduce el token local del estudio") || "")
+        .then(value => {
+          token = value;
+          sessionStorage.setItem("studioToken", token);
+          return token;
+        })
+        .finally(() => { tokenPromptPromise = null; });
+    }
+    await tokenPromptPromise;
     if (!token) throw new Error("Se requiere token para continuar.");
     return api(url, options);
   }
